@@ -1,5 +1,5 @@
 {
- "runAt": "2026-11-30T19:44:38.375Z",
+ "runAt": "2026-11-30T19:54:31.283Z",
  "base": "http://localhost:4321",
  "routes": 97,
  "externalLinks": [
@@ -423,7 +423,7 @@
    "ac": "BR-7.9",
    "area": "Resource hub filters",
    "expected": "Type chips (aria-pressed) and topic filter combine; empty state on no match",
-   "actual": "all:13 whitepapers:2 whitepapers+Diversity empty:true",
+   "actual": "all:12 news:4 news+Agile empty:true",
    "status": "Pass",
    "evidence": "",
    "issue": ""

@@ -344,11 +344,11 @@ await cs.close();
 const rs = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await rs.goto(BASE + '/resources/', { waitUntil: 'networkidle' });
 const rAll = await rs.$$eval('#res-results > *:not([hidden])', (l) => l.length);
-await rs.click('[data-chip-filter="type"] [data-value="whitepaper"]');
+await rs.click('[data-chip-filter="type"] [data-value="news"]');
 const rEv = await rs.$$eval('#res-results > *:not([hidden])', (l) => l.length);
-await rs.selectOption('#res-topic', 'Diversity'); // no whitepaper carries this topic
+await rs.selectOption('#res-topic', 'Agile'); // no news item carries this topic
 const rNone = await rs.isVisible('#res-empty');
-rec('QA-25', 'BR-7.9', 'Resource hub filters', 'Type chips (aria-pressed) and topic filter combine; empty state on no match', rEv > 0 && rEv < rAll && rNone, `all:${rAll} whitepapers:${rEv} whitepapers+Diversity empty:${rNone}`);
+rec('QA-25', 'BR-7.9', 'Resource hub filters', 'Type chips (aria-pressed) and topic filter combine; empty state on no match', rEv > 0 && rEv < rAll && rNone, `all:${rAll} news:${rEv} news+Agile empty:${rNone}`);
 await rs.close();
 
 // ---- 11. Events removed (CEO review, 24 Nov 2026): no event pages or navigation links remain

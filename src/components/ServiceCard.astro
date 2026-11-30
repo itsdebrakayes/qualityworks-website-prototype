@@ -22,20 +22,24 @@
  */
 import Icon from './Icon.astro';
 import type { Service } from '../data/types';
+import { type PeopleImage, peopleSrc, peopleSrcset } from '../data/peopleImagery';
 interface Props {
   /** The service record (src/data/services.ts). Its `icon` must be a key in Icon.astro. */
   service: Service;
   /** Heading tag for the name: 'h3' (default) under an h2 section, 'h4' when nested under an h3 group. */
   headingLevel?: 'h3' | 'h4';
   /** Show the buyer-problem line. Default true; set false where space is tight. */
-  showProblem?: boolean
+  showProblem?: boolean;
+  /** Optional people photo shown across the top of the card (Solutions overview, 30 Nov 2026). Decorative. */
+  photo?: PeopleImage;
 }
 // Renamed to `s` for brevity in the template.
-const { service: s, headingLevel = 'h3', showProblem = true } = Astro.props;
+const { service: s, headingLevel = 'h3', showProblem = true, photo } = Astro.props;
 // Dynamic heading tag (h3/h4).
 const H = headingLevel;
 ---
-<article class="card service-card">
+<article class:list={['card', 'service-card', { 'service-card--photo': !!photo }]}>
+  {photo && <img class="service-card__photo" src={peopleSrc(photo)} srcset={peopleSrcset(photo)} sizes="(min-width: 1024px) 22vw, 90vw" alt="" width="800" height={Math.round(800 / photo.ratio)} loading="lazy" decoding="async" style={`object-position:${photo.focus}`} />}
   <div class="card__body">
     <span class="service-card__icon"><Icon name={s.icon} /></span>
     {/* The single card link, stretched over the whole card by global.css. */}
@@ -54,4 +58,8 @@ const H = headingLevel;
   /* Buyer problem: heading colour plus a 3px teal rule, so it reads as the card's key message. */
   .service-card__problem { font-size: var(--fs-sm); color: var(--color-heading); font-weight: var(--fw-medium); border-left: 3px solid var(--qw-teal-500); padding-left: var(--space-3); }
   .service-card__summary { font-size: var(--fs-sm); color: var(--color-muted); }
+  /* Photo variant: a 16:9 photo across the top; the icon tile overlaps its bottom edge. */
+  .service-card--photo { overflow: hidden; padding-top: 0; }
+  .service-card__photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .service-card--photo .service-card__icon { margin-top: calc(-1 * var(--space-10)); position: relative; background: #fff; box-shadow: 0 8px 18px -8px rgba(34,43,55,.35); }
 </style>

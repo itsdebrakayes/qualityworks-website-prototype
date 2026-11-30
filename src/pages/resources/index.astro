@@ -1,7 +1,7 @@
 ---
 /**
  * RESOURCE HUB (proposed new route; live "Resources" menu holds only Blog).
- * Combines articles, news/awards and whitepapers with type chips + topic filter. Events were removed from the
+ * Combines articles and news/awards with type chips + topic filter (no separate whitepaper type since 30 Nov 2026). Events were removed from the
  * site (CEO review, 24 Nov 2026); /events/ URLs redirect here (scripts/gen-redirects.mjs).
  * Persona: QA Director (B), Marketing/Ops (E). Core question: "What can I learn before I talk to sales?"
  *
@@ -17,11 +17,9 @@
  *   BaseLayout. No other JSON-LD.
  * Review/release: no REVIEW/RELEASE logic in this file; the review/release difference comes from the
  *   data modules (fixtures filtered out in RELEASE), so chip counts differ between builds.
- * Redesign (Janique 24 Nov: "Not seeing how blog and Resource Hub differs"): the hub is now framed as the home of
- *   deeper educational and downloadable material that exists today: whitepapers (articles typed 'whitepaper',
- *   incl. the PRISM "Coming soon" fixture in review builds), case studies (src/data/caseStudies.ts, linking to
- *   /case-studies/). Events & webinars were removed (CEO review, 24 Nov 2026). No guides exist, so
- *   none are shown. The Blog (articles, news and insights) is linked from the hero and the overview tiles.
+ * Redesign (30 Nov 2026, project lead): no separate whitepapers (the CMS has no way to separate them; they are blog
+ *   posts). The hub shows three glass overview cards (blog, case studies, news), an auto-scrolling strip of every
+ *   blog post, three featured case studies and the full filterable library. Events were removed on 24 Nov 2026.
  *   Below the featured sections, the original filterable library grid is kept unchanged.
  * Gotchas:
  *   - The filter form is written by hand here instead of using FilterBar.astro, because FilterBar only
@@ -48,20 +46,21 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Resources' }];
 const topics = [...new Set(articles.flatMap((a) => a.categories))].filter((c) => c !== 'Uncategorized').sort();
 // Item count shown on each content-type chip.
 const count = (t: string) => articles.filter((a) => a.type === t).length;
-// Featured sections. Whitepapers: every article typed 'whitepaper'. Case studies: the first three records
-// that have a headline metric. Events: upcoming / date-TBC first (soonest first), then the most recent past.
-const whitepapers = articles.filter((a) => a.type === 'whitepaper');
+// Featured case studies: the first three records that have a headline metric.
 const featuredCases = caseStudies.filter((c) => c.metrics.length > 0).slice(0, 3);
-// Overview tiles: what lives in the hub (three) plus the Blog crossover tile.
+// Auto-scrolling blog strip (30 Nov 2026): every published post, newest first (no separate whitepapers).
+const posts = [...blogPosts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+const newsCount = blogPosts.filter((a) => a.type === 'news').length;
+// Overview cards (homepage glass style): blog, news and case studies, with live counts.
 const tiles = [
-  { href: '#whitepapers', icon: 'doc', tone: 'teal', label: 'Whitepapers', n: whitepapers.length, text: 'In-depth papers on software quality and AI.' },
-  { href: '/case-studies/', icon: 'gauge', tone: 'green', label: 'Case studies', n: caseStudies.length, text: 'How clients solved difficult digital challenges.' },
-  { href: '/blog/', icon: 'learn', tone: 'white', label: 'Blog', n: blogPosts.length, text: 'Articles, news and insights from our team.' },
+  { href: '/blog/', icon: 'learn', tone: '', label: 'Blog', n: blogPosts.length, text: 'Articles, whitepapers and insights from our team.' },
+  { href: '/case-studies/', icon: 'gauge', tone: 'glass-card--green', label: 'Case studies', n: caseStudies.length, text: 'How clients solved difficult digital challenges.' },
+  { href: '/blog/?type=news', icon: 'spark', tone: 'glass-card--slate', label: 'News & awards', n: newsCount, text: 'Company news, awards and announcements.' },
 ];
 ---
-<BaseLayout seo={{ title: 'Resources: Articles, Whitepapers, Case Studies & News | QualityWorks', description: 'Insights on software testing, test automation, agentic QA and AI adoption from QualityWorks, plus company news, whitepapers and case studies.' }} breadcrumbs={crumbs}>
-  <PageHero image={peopleImage('resources-audience')} tone="teal" ui={false} eyebrow="Resource Hub · Whitepapers and case studies" title="The Resource Hub" lede="Practical thinking on software quality, AI and delivery from the QualityWorks team." breadcrumbs={crumbs} primary={{ label: 'Explore the hub', href: '#hub-overview' }} secondary={{ label: 'Read the blog', href: '/blog/' }}>
-    <p class="purpose">The Resource Hub collects our deeper material: whitepapers and client case studies. For shorter articles and company news, see the <a href="/blog/">Blog</a>.</p>
+<BaseLayout seo={{ title: 'Resources: Articles, Case Studies & News | QualityWorks', description: 'Insights on software testing, test automation, agentic QA and AI adoption from QualityWorks, plus company news and client case studies.' }} breadcrumbs={crumbs}>
+  <PageHero image={peopleImage('resources-audience')} tone="teal" ui={false} eyebrow="Resource Hub · Blog, news and case studies" title="The Resource Hub" lede="Practical thinking on software quality, AI and delivery from the QualityWorks team." breadcrumbs={crumbs} primary={{ label: 'Explore the hub', href: '#hub-overview' }} secondary={{ label: 'Read the blog', href: '/blog/' }}>
+    <p class="purpose">The Resource Hub brings together everything we publish: blog articles (including our whitepapers), company news and client case studies.</p>
   </PageHero>
 
   {/* Overview: four big tiles explaining what is in the hub, with live counts from the data. */}
@@ -73,26 +72,33 @@ const tiles = [
       </div>
       <ul class="tiles" data-reveal-stagger>
         {tiles.map((t) => (
-          <li class:list={['tile', `tile--${t.tone}`]} data-reveal="up">
-            <span class="tile__icon" aria-hidden="true"><Icon name={t.icon} /></span>
-            <span class="tile__n" aria-hidden="true">{t.n}</span>
-            <h3 class="tile__title"><a href={t.href}>{t.label}<span class="visually-hidden"> ({t.n})</span></a></h3>
-            <p class="tile__text">{t.text}</p>
-            <span class="tile__arrow" aria-hidden="true"><Icon name="arrow" /></span>
+          <li class:list={['glass-card', t.tone]} data-reveal="up">
+            <span class="glass-card__icon" aria-hidden="true"><Icon name={t.icon} /></span>
+            <p class="glass-card__label">{t.n} {t.n === 1 ? 'item' : 'items'}</p>
+            <h3 class="glass-card__title"><a class="glass-card__link" href={t.href}>{t.label}</a></h3>
+            <p class="glass-card__text">{t.text}</p>
+            <span class="glass-card__cta" aria-hidden="true">Browse<Icon name="arrow" /></span>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  {/* Whitepapers: every article typed 'whitepaper' (the PRISM card shows "Coming soon"). */}
-  <section class="section surface-mint" id="whitepapers" aria-labelledby="wp-title">
+  {/* Latest from the blog (30 Nov 2026): an auto-scrolling strip of every post. The track is duplicated so the loop
+      is seamless; the copy is aria-hidden and not focusable. It pauses on hover and keyboard focus, and with reduced
+      motion it becomes a plain horizontal scroller. */}
+  <section class="section surface-mint" id="latest" aria-labelledby="latest-title">
     <div class="container">
-      <div class="section-intro" data-reveal="up">
-        <p class="eyebrow">Whitepapers</p>
-        <h2 id="wp-title" class="display-sm">Read the research</h2>
+      <div class="feat-head" data-reveal="up">
+        <div><p class="eyebrow">From the blog</p><h2 id="latest-title" class="display-sm">Latest articles and news</h2></div>
+        <a class="btn btn--secondary" href="/blog/">All {posts.length} posts <Icon name="arrow" /></a>
       </div>
-      <div class="grid grid--2 wp-grid">{whitepapers.map((a) => <ArticleCard a={a} />)}</div>
+    </div>
+    <div class="marquee" style={`--count:${posts.length}`}>
+      <div class="marquee__track">
+        <ul class="marquee__set">{posts.map((a) => <li class="marquee__item"><ArticleCard a={a} /></li>)}</ul>
+        <ul class="marquee__set" aria-hidden="true" inert>{posts.map((a) => <li class="marquee__item"><ArticleCard a={a} /></li>)}</ul>
+      </div>
     </div>
   </section>
 
@@ -112,7 +118,7 @@ const tiles = [
       <div class="section-intro" data-reveal="up">
         <p class="eyebrow">Browse everything</p>
         <h2 id="lib-title" class="display-sm">The full library</h2>
-        <p class="lede">Every whitepaper, article and news item in one filterable list.</p>
+        <p class="lede">Every article and news item in one filterable list.</p>
       </div>
       {/* Hand-built filter form (see Gotchas). onsubmit="return false" stops Enter from reloading the page. */}
       <form class="filter-bar res-filter" id="res-filter" role="search" aria-label="Filter resources" data-filter-bar onsubmit="return false">
@@ -141,32 +147,26 @@ const tiles = [
   <CtaBand title="Want to talk it through with the authors?" primary={ctas.contact} />
 </BaseLayout>
 <style>
-  .purpose { margin-top: var(--space-4); max-width: 34rem; font-size: var(--fs-sm); color: var(--qw-slate-900); }
-  /* Overview tiles: four colour blocks with a big count, the whole tile clickable via the title link. */
-  .tiles { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-  .tile { position: relative; display: flex; flex-direction: column; min-height: 17rem; padding: var(--space-6); border-radius: 26px; background: var(--t-bg); color: var(--t-fg); border: 2px solid var(--t-border, transparent); transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out); }
-  .tile:hover, .tile:focus-within { transform: translateY(-6px); box-shadow: 0 28px 48px -28px rgba(34,43,55,0.55); }
-  .tile--teal { --t-bg: var(--qw-teal-500); --t-fg: var(--qw-slate-900); --i-bg: var(--qw-slate-900); --i-fg: #fff; }
-  .tile--green { --t-bg: var(--qw-green-500); --t-fg: var(--qw-slate-900); --i-bg: #fff; --i-fg: var(--qw-slate-900); }
-  .tile--slate { --t-bg: var(--qw-slate-900); --t-fg: #fff; --i-bg: var(--qw-teal-500); --i-fg: var(--qw-slate-900); }
-  .tile--white { --t-bg: #fff; --t-fg: var(--qw-slate-900); --t-border: var(--qw-ink-3); --i-bg: var(--qw-mint-50); --i-fg: var(--qw-teal-700); }
-  .tile__icon { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 16px; background: var(--i-bg); color: var(--i-fg); }
-  .tile__icon :global(svg) { width: 24px; height: 24px; }
-  .tile__n { position: absolute; right: var(--space-6); top: var(--space-4); font: var(--fw-black) 3.5rem/1 var(--font-display); letter-spacing: -0.04em; opacity: 0.9; }
-  .tile__title { margin: auto 0 var(--space-2); padding-top: var(--space-8); font-size: var(--fs-xl); color: inherit; }
-  .tile__title a { color: inherit; text-decoration: none; }
-  .tile__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .tile__title a:focus-visible { outline: none; }
-  .tile:has(a:focus-visible) { outline: 3px solid var(--qw-slate-900); outline-offset: 4px; }
-  .tile__text { margin: 0; color: inherit; }
-  .tile__arrow { position: absolute; right: var(--space-6); bottom: var(--space-6); transition: transform 0.3s var(--ease-out); }
-  .tile__arrow :global(svg) { width: 22px; height: 22px; }
-  .tile:hover .tile__arrow { transform: translateX(6px); }
-  .tile__text { padding-right: 2rem; }
+  /* Hero note: on the dark photo scene, so white text (Janique, 30 Nov 2026: the words were not readable). */
+  .purpose { margin-top: var(--space-4); max-width: 34rem; font-size: var(--fs-sm); color: rgba(255,255,255,.86); }
+  /* Overview: three homepage glass cards (.glass-card in surfaces.css), equal height. */
+  .tiles { list-style: none; padding: 0; margin: var(--space-10) 0 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: stretch; }
+  /* Auto-scrolling blog strip. */
+  .marquee { overflow: hidden; padding: var(--space-4) 0 var(--space-8); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .marquee__track { display: flex; width: max-content; animation: marquee calc(var(--count) * 7s) linear infinite; }
+  .marquee:hover .marquee__track, .marquee:focus-within .marquee__track { animation-play-state: paused; }
+  .marquee__set { list-style: none; margin: 0; padding: 0 var(--space-5) 0 0; display: flex; gap: var(--space-5); }
+  .marquee__item { width: 20rem; flex: none; display: flex; }
+  .marquee__item > :global(*) { flex: 1; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .marquee__track { animation: none; padding-inline: var(--gutter); }
+    .marquee__set[aria-hidden="true"] { display: none; }
+  }
   /* Featured heads: heading left, "all" link right. */
   .feat-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-4); margin-bottom: var(--space-10); }
   .feat-head h2 { margin: 0; }
-  .wp-grid > :global(.card) { border-radius: 24px; border: 0; box-shadow: 0 24px 50px -34px rgba(34,43,55,0.5); }
   /* Library: past events in the mixed grid get a grey container instead of mint. */
   #res-results :global(.event-card--past), #res-results :global(.event-card--cancelled) { background: color-mix(in srgb, var(--qw-slate-700, #36414F) 7%, #fff); border-color: color-mix(in srgb, var(--qw-slate-900) 20%, transparent); }
   /* Filter panel layout: stacked on small screens; from 900px, chips | 16rem topic select | clear button. */

@@ -65,6 +65,7 @@ import { industryBySlug } from '../../data/industries';
 import { faqLd, serviceLd } from '../../lib/schema';
 import { peopleImage, peopleSrc, peopleSrcset } from '../../data/peopleImagery';
 import SignatureVisual from '../solutions/SignatureVisual.astro';
+import { servicePhotoBySlug } from '../../data/servicePhotos';
 import CapabilityExplorer from '../solutions/CapabilityExplorer.astro';
 import type { Service } from '../../data/types';
 interface Props {
@@ -99,15 +100,6 @@ const heroUi = ({ quality: 'testing', build: 'build', ai: 'ai' } as const)[pw];
 // People photograph per page (falls back by pathway). Only approved library photos (peopleImagery.ts).
 // Every service page has its OWN hero and considerations photo: no photo repeats across the site (Janique,
 // 25 Nov 2026: "let's avoid using the same pic over and over"). Mature, corporate buyer imagery only.
-const heroPhotoBySlug: Record<string, string> = {
-  'test-automation': 'px-5439409', 'full-stack-testing': 'px-5439391', 'web-mobile-application-testing': 'px-5439432',
-  'non-functional-testing': 'px-5668870', 'api-cloud-services-testing': 'px-5668852', 'ai-test-squad': 'px-5439394',
-  'maturity-assessments': 'ai-boardroom-leader', 'performance-testing': 'px-5668790', 'security-testing': 'px-5668843',
-  'accessibility': 'px-5668879', 'user-experience-testing': 'px-5439406', 'custom-software-development': 'work-team',
-  'technology-advisory-partnership': 'px-7841444', 'digital-agile-transformation': 'px-5439397', 'dedicated-teams': 'px-5439474',
-  'staff-augmentation': 'px-5439373', 'consulting-training': 'px-8761513', 'innovation-tourism': 'px-8761552',
-  'ai-service': 'px-5439438', 'data-quality': 'px-5668796', 'ai-governance': 'px-7841452',
-};
 const considerPhotoBySlug: Record<string, string> = {
   'test-automation': 'px-5439367', 'full-stack-testing': 'px-5439370', 'web-mobile-application-testing': 'px-5439376',
   'non-functional-testing': 'px-5439382', 'api-cloud-services-testing': 'px-5439400', 'ai-test-squad': 'px-5439444',
@@ -117,7 +109,7 @@ const considerPhotoBySlug: Record<string, string> = {
   'staff-augmentation': 'px-8761510', 'consulting-training': 'px-7841482', 'innovation-tourism': 'px-7841464',
   'ai-service': 'px-5668877', 'data-quality': 'why-leader', 'ai-governance': 'px-7841476',
 };
-const heroPhoto = peopleImage(heroPhotoBySlug[s.slug] ?? { quality: 'svc-testing', build: 'svc-build', ai: 'svc-agents' }[pw]);
+const heroPhoto = peopleImage(servicePhotoBySlug[s.slug] ?? { quality: 'svc-testing', build: 'svc-build', ai: 'svc-agents' }[pw]);
 const considerPhoto = peopleImage(considerPhotoBySlug[s.slug] ?? 'exec-boardroom');
 const considerSurface = ({ quality: 'surface-teal', build: 'surface-mint', ai: 'surface-green' } as const)[pw];
 // Capabilities layout: quality services get the interactive explorer; build/ai (and engagement models) a bento.

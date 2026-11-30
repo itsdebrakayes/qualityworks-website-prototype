@@ -31,7 +31,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 // People photograph for the header (visual revision, docs/15).
-import { peopleImage } from '../../data/peopleImagery';
+import { peopleImage, peopleSrc, peopleSrcset } from '../../data/peopleImagery';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
 import CtaBand from '../../components/CtaBand.astro';
@@ -40,6 +40,7 @@ import { services, pathways } from '../../data/services';
 import { primaryNav } from '../../data/navigation';
 import { ctas } from '../../data/site';
 import SignatureVisual from '../../components/solutions/SignatureVisual.astro';
+import { servicePhotoBySlug } from '../../data/servicePhotos';
 // Per-group signature visual (by the group's lead service) and colour treatment.
 const groupLook = [
   { sig: 'test-automation', pw: 'quality', surface: 'surface-mint', badge: 'icon-badge' },
@@ -64,7 +65,10 @@ const guide = [
   ['We need senior technical leadership, part-time', 'Tech Advisory / Fractional CTO', '/services/technology-advisory-partnership/'],
   ['We want AI agents designed around our own processes', 'AI & Agentic Business Solutions', '/services/ai-service/'],
   ['We want a ready-made AI agent for a common task', 'Agents as a Service (product)', '/products/agents-as-a-service/'],
+  ['We need a whole delivery team, managed for us', 'Dedicated Teams', '/engagement-models/dedicated-teams/'],
 ];
+// Quick-guide photo (30 Nov 2026: "bring in that human first part"): the spare from the supplied AI set.
+const guidePhoto = peopleImage('px-5668858');
 ---
 <BaseLayout seo={{ title: 'Solutions: Software Testing, Development & AI Services | QualityWorks', description: 'QualityWorks solutions: test automation, full-stack and non-functional testing, custom software development, technology advisory and AI & agentic business solutions.' }} breadcrumbs={crumbs}>
   <PageHero image={peopleImage('exec-review')} eyebrow="Solutions" title="Services for quality, delivery and AI" lede="Three practices, one standard. Whether you need to improve software quality, build or modernize a product, or deploy AI responsibly, start with the problem you are trying to solve." breadcrumbs={crumbs} primary={ctas.contact} />
@@ -85,18 +89,24 @@ const guide = [
     </div>
   </nav>
 
-  {/* Quick guide: problem-to-service table (answers the core question directly). */}
+  {/* Quick guide (redesigned 30 Nov 2026): heading on top, then a people photo beside eight problem cards. Each card
+      is one link: the buyer's problem in their words, then the service to start with. */}
   <section class="section" aria-labelledby="guide-title">
-    <div class="container guide-wrap">
-      <div>
-        <SectionHeading eyebrow="Quick guide" title="Which service fits your problem?" lede="Answer-first: find your situation, follow the link." id="guide-title" />
-      </div>
-      <div class="table-scroll" data-reveal="up">
-        <table class="data-table guide">
-          <caption class="visually-hidden">Common problems and the QualityWorks service that addresses each</caption>
-          <thead><tr><th scope="col">If this sounds like you…</th><th scope="col">Start with</th></tr></thead>
-          <tbody>{guide.map(([p, n, h]) => <tr><td>{p}</td><td><a href={h}>{n}<Icon name="arrow" /></a></td></tr>)}</tbody>
-        </table>
+    <div class="container">
+      <SectionHeading eyebrow="Quick guide" title="Which service fits your problem?" lede="Find the sentence that sounds like you, then follow it to the right starting point." id="guide-title" />
+      <div class="guide">
+        <figure class="guide__photo" data-reveal="left">
+          <img src={peopleSrc(guidePhoto)} srcset={peopleSrcset(guidePhoto)} sizes="(min-width: 1024px) 30vw, 100vw" alt={guidePhoto.alt} width="800" height={Math.round(800 / guidePhoto.ratio)} loading="lazy" decoding="async" style={`object-position:${guidePhoto.focus}`} />
+          <figcaption>Not sure? <a href="/contact-us/">Talk to an expert</a> and we will point you to the right place.</figcaption>
+        </figure>
+        <ul class="guide__cards" data-reveal-stagger>
+          {guide.map(([p, n, h]) => (
+            <li class="guide__card" data-reveal="up">
+              <p class="guide__problem">“{p}”</p>
+              <a class="guide__link" href={h}><span class="guide__start">Start with</span><span class="guide__name">{n}</span><Icon name="arrow" /></a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
@@ -115,10 +125,11 @@ const guide = [
           <div class="grp__intro">
             <span class={look.badge} aria-hidden="true"><Icon name={pathIcon[i] ?? 'spark'} /></span>
             <SectionHeading eyebrow={`${pw?.index ?? ''} / ${pw?.label ?? ''}`} title={g.heading} lede={pw?.text} id={`g-${i}`} />
-            <div class="grp__sig" data-reveal="scale"><SignatureVisual slug={look.sig} pathway={look.pw} size="sm" /></div>
+            {/* The AI group's agent diagram was removed here at Janique's request (30 Nov 2026); it stays on the AI page. */}
+            {pw?.id !== 'ai' && <div class="grp__sig" data-reveal="scale"><SignatureVisual slug={look.sig} pathway={look.pw} size="sm" /></div>}
           </div>
           <div>
-            <div class="grp__cards" data-reveal-stagger>{list.map((s) => <div class="grp__card" data-reveal="up"><ServiceCard service={s!} /></div>)}</div>
+            <div class="grp__cards" data-reveal-stagger>{list.map((s) => <div class="grp__card" data-reveal="up"><ServiceCard service={s!} photo={servicePhotoBySlug[s!.slug] ? peopleImage(servicePhotoBySlug[s!.slug]) : undefined} /></div>)}</div>
             {i === 0 && (
               <div class="specialist">
                 <p class="specialist__title">Specialist testing pages</p>
@@ -156,15 +167,25 @@ const guide = [
   .pw-card__cta { margin-top: auto; padding-top: var(--space-4); display: inline-flex; align-items: center; gap: .4em; font: var(--fw-bold) var(--fs-sm)/1 var(--font-display); color: var(--tint-ink); }
   .pw-card__cta :global(svg) { width: 1em; height: 1em; transition: transform var(--dur-base) var(--ease-out); }
   .pw-card:hover .pw-card__cta :global(svg) { transform: translateX(4px); }
-  /* Quick guide */
-  .guide-wrap { display: grid; gap: var(--space-8); }
-  @media (min-width: 1024px) { .guide-wrap { grid-template-columns: 0.8fr 1.2fr; gap: var(--space-16); align-items: start; } }
-  .guide { border-radius: 20px; overflow: hidden; }
-  .guide td a { display: inline-flex; gap: .4rem; align-items: center; }
-  .guide td a :global(svg) { width: 16px; height: 16px; transition: transform .2s; }
-  .guide tr:hover td a :global(svg) { transform: translateX(4px); }
-  .guide tbody tr { transition: background .2s; }
-  .guide tbody tr:hover { background: var(--qw-mint-50); }
+  /* Quick guide: photo beside eight glass problem cards (2 x 4 from 1024px). */
+  .guide { display: grid; gap: var(--space-6); margin-top: var(--space-10); }
+  @media (min-width: 1024px) { .guide { grid-template-columns: 0.9fr 1.6fr; align-items: stretch; } }
+  .guide__photo { margin: 0; position: relative; border-radius: 24px; overflow: hidden; min-height: 22rem; box-shadow: 0 30px 60px -30px rgba(17,74,69,.5); }
+  .guide__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .guide__photo figcaption { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(10,24,29,.82); color: #fff; font-size: var(--fs-sm); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .guide__photo figcaption a { color: #7FDCC9; font-weight: var(--fw-bold); }
+  .guide__cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .guide__card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-radius: 18px;
+    background: linear-gradient(160deg, rgba(41,165,154,.16) 0%, rgba(255,255,255,.96) 70%); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 18px 40px -22px rgba(17,74,69,.4), inset 0 1px 0 #fff; }
+  .guide__problem { margin: 0; color: var(--qw-slate-900); font-weight: var(--fw-medium); line-height: 1.45; }
+  .guide__link { margin-top: auto; display: flex; align-items: center; gap: .5rem; text-decoration: none; color: var(--qw-teal-800, #18625C); }
+  .guide__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .guide__start { font: var(--fw-bold) var(--fs-xs)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); }
+  .guide__name { font: var(--fw-bold) var(--fs-sm)/1.2 var(--font-display); }
+  .guide__link :global(svg) { width: 16px; height: 16px; margin-left: auto; transition: transform .2s; }
+  .guide__card:hover .guide__link :global(svg) { transform: translateX(4px); }
+  .guide__card:has(a:focus-visible) { outline: 3px solid var(--qw-slate-900); outline-offset: 3px; }
+  .guide__link:focus-visible { outline: none; }
   /* Pathway groups */
   .grp__grid { display: grid; gap: var(--space-10); }
   @media (min-width: 1024px) { .grp__grid { grid-template-columns: 0.75fr 1.25fr; gap: var(--space-12); } .grp__intro { position: sticky; top: 7rem; align-self: start; } }
@@ -172,9 +193,6 @@ const guide = [
   .grp__sig { margin-top: var(--space-6); max-width: 30rem; }
   .grp__cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); align-items: stretch; }
   .grp__card, .grp__card > :global(*) { height: 100%; }
-  /* Quick-guide table: dark problem text; service links bold and kept on one line (wraps again under 640px). */
-  .guide td:first-child { color: var(--qw-slate-900); }
-  .guide td:last-child { font-weight: var(--fw-semibold); white-space: nowrap; }
   /* Specialist pages box: dashed border marks it as secondary to the main cards. Links are at least
      44px tall so they are comfortable touch targets on mobile. */
   .specialist { margin-top: var(--space-8); padding: var(--space-5) var(--space-6); border: 1px dashed var(--color-border); border-radius: var(--radius-lg); }
@@ -182,5 +200,4 @@ const guide = [
   .specialist ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
   .specialist a { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: var(--fw-semibold); min-height: 44px; }
   .specialist a :global(svg) { width: 16px; height: 16px; }
-  @media (max-width: 640px) { .guide td:last-child { white-space: normal; } }
 </style>

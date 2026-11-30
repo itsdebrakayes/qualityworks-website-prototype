@@ -97,8 +97,9 @@ const migrated: Article[] = (raw as any[]).map((p) => ({
   bodyHtml: dropTitleHeading(normalizeLinks(normalizeHeadings(normalizeHtml(applyCorrections(`article:${p.slug}`, 'bodyHtml', p.bodyHtml))), builtPath), normalizeText(applyCorrections(`article:${p.slug}`, 'title', p.title))),
   tags: applyCorrectionsList(`article:${p.slug}`, 'tags', p.tags),
   // News: WordPress category 'News', or a company-news slug prefix. Everything else is a blog post.
-  // Whitepapers published as posts (WHITEPAPERS above) are typed 'whitepaper' so the resource hub files them correctly.
-  type: WHITEPAPERS[p.slug] ? 'whitepaper' : p.categories.includes('News') || /^(qualityworks-wins|announcing)/.test(p.slug) ? 'news' : 'blog',
+  // 30 Nov 2026 (project lead): there is no separate whitepaper type in the CMS; everything is a blog post, so
+  // whitepapers published as posts are filed as blog posts (they keep their cover image via WHITEPAPERS).
+  type: p.categories.includes('News') || /^(qualityworks-wins|announcing)/.test(p.slug) ? 'news' : 'blog',
   // Local mirrored copy in public/media/ when present (scripts/fetch-media.sh), else the live URL.
   image: WHITEPAPERS[p.slug]?.cover ?? localMedia(p.image),
   // Alt text rewritten after viewing each image (src/data/altText.ts). Audit item A11Y-03.
@@ -110,17 +111,8 @@ const migrated: Article[] = (raw as any[]).map((p) => ({
 // FIXTURES: illustrative resource cards for content types with no live data. Provenance 'fixture';
 // removed from release builds below. The PRISM whitepaper title is real; it is not released yet ("Coming soon")
 // and links to the PRISM product page because no downloadable asset was found (docs/04 §12).
-const fixtures: Article[] = [
-  {
-    id: 'fixture-whitepaper-prism', slug: 'prism-whitepaper', title: 'PRISM™: The AI Output Quality Standard (whitepaper)', type: 'whitepaper',
-    // Not released yet, so it is never backdated: the card shows "Coming soon" and the sort date is a
-    // placeholder in the future (31 Dec 2026). Replace both with the real release date once it is set.
-    author: 'QualityWorks Consulting Group', publishedAt: '2026-12-31', updatedAt: '2026-12-31', comingSoon: true,
-    excerpt: 'The homepage advertises a “New whitepaper” for PRISM™, but no downloadable asset was found. This card shows how a gated or ungated whitepaper would appear once the file and landing page are approved.',
-    metaDescription: null, categories: ['AI'], tags: ['PRISM'], image: null, imageAlt: '', href: '/products/prism/',
-    provenance: { source: 'fixture', approval: 'fixture', note: 'Placeholder for a real asset. Title is real; not yet released (no release date approved).' },
-  },
-];
+// The PRISM whitepaper fixture was removed on 30 Nov 2026: the site no longer lists whitepapers separately.
+const fixtures: Article[] = [];
 
 // Release builds (QW_RELEASE=true) must not contain fixtures; see src/lib/release.ts and CONTRIBUTING.md §6.
 import { RELEASE } from '../lib/release';
@@ -138,5 +130,4 @@ export const articleBySlug = (slug: string) => migrated.find((a) => a.slug === s
 export const contentTypes = [
   { id: 'blog', label: 'Articles' },
   { id: 'news', label: 'News & awards' },
-  { id: 'whitepaper', label: 'Whitepapers' },
 ] as const;

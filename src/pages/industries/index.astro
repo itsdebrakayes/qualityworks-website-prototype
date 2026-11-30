@@ -51,14 +51,26 @@ const count = (slug: string) => caseStudies.filter((c) => c.industry === slug).l
       </ul>
     </div>
   </section>
-  {/* By type of organization: proposed audience pages, labelled with the intended persona. */}
-  <section class="section surface-teal" aria-labelledby="org-title">
+  {/* By type of organization (redesigned 30 Nov 2026: Janique did not like the teal block). A light mint section with
+      two wide photo cards: the page's people photo on one side, the audience, summary and link on the other. */}
+  <section class="section surface-mint" aria-labelledby="org-title">
     <div class="container">
-      <SectionHeading eyebrow="Organizations" title="By type of organization" id="org-title" />
-      <ul class="ind-grid ind-grid--2" data-reveal-stagger>
-        {audiences.map((i) => (
-          <li data-reveal="up"><a class="ind ind--org" href={i.path}><span class="ind__orgic" aria-hidden="true"><Icon name={i.slug.includes('public') ? 'globe' : 'spark'} /></span><span class="ind__name">{i.name}</span><span class="ind__text">{i.heroLede}</span><span class="ind__meta">For {i.personas.primary.split('/')[0].trim()}<Icon name="arrow" /></span></a></li>
-        ))}
+      <SectionHeading eyebrow="Organizations" title="By type of organization" lede="Two kinds of organization buy differently from a single industry. These pages speak to how they buy." id="org-title" />
+      <ul class="org-grid" data-reveal-stagger>
+        {audiences.map((i, k) => { const im = i.heroImage ? peopleImage(i.heroImage) : undefined; return (
+          <li data-reveal="up">
+            <a class:list={['org', { 'org--flip': k % 2 === 1 }]} href={i.path}>
+              {im && <span class="org__media"><img src={`/people/${im.id}-800.webp`} alt="" width="800" height={Math.round(800 / im.ratio)} loading="lazy" decoding="async" style={`object-position: ${im.focus}`} /></span>}
+              <span class="org__body">
+                <span class="org__ic" aria-hidden="true"><Icon name={i.slug.includes('public') ? 'globe' : 'spark'} /></span>
+                <span class="org__for">For {i.personas.primary.split('/')[0].trim()}</span>
+                <span class="org__name">{i.name}</span>
+                <span class="org__text">{i.heroLede}</span>
+                <span class="org__cta">Explore {i.name}<Icon name="arrow" /></span>
+              </span>
+            </a>
+          </li>
+        ); })}
       </ul>
     </div>
   </section>
@@ -86,9 +98,23 @@ const count = (slug: string) => caseStudies.filter((c) => c.industry === slug).l
   .ind__inner { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); }
   .ind:hover { transform: translateY(-4px); }
   .ind { transition: border-color var(--dur-base), box-shadow var(--dur-base), transform .3s ease; }
-  .ind--org { border: 0; border-radius: 24px; padding: var(--space-8); box-shadow: 0 30px 50px -36px rgba(34,43,55,.7); }
-  .ind--org .ind__name { font-size: var(--fs-xl); }
-  .ind__orgic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--qw-green-500); color: var(--qw-slate-900); }
-  .ind__orgic :global(svg) { width: 26px; height: 26px; }
+  /* Organization cards: wide glass cards, photo half and copy half (photo on alternate sides). */
+  .org-grid { list-style: none; margin: var(--space-10) 0 0; padding: 0; display: grid; gap: var(--space-6); }
+  .org { display: grid; overflow: hidden; border-radius: 24px; text-decoration: none; color: var(--qw-slate-900);
+    background: linear-gradient(160deg, rgba(41,165,154,.14) 0%, rgba(255,255,255,.97) 60%); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 30px 60px -34px rgba(17,74,69,.5), inset 0 1px 0 #fff; transition: box-shadow .3s ease; }
+  .org:hover { box-shadow: 0 36px 70px -30px rgba(17,74,69,.6), inset 0 1px 0 #fff; }
+  @media (min-width: 900px) { .org { grid-template-columns: 1fr 1.1fr; min-height: 20rem; } .org--flip .org__media { order: 2; } }
+  .org__media { display: block; min-height: 14rem; position: relative; }
+  .org__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .org__body { display: flex; flex-direction: column; gap: var(--space-3); padding: clamp(1.5rem, 1rem + 2vw, 2.75rem); justify-content: center; }
+  .org__ic { width: 3.1rem; height: 3.1rem; border-radius: .95rem; display: grid; place-items: center; background: var(--qw-slate-900); color: #fff; }
+  .org__ic :global(svg) { width: 22px; height: 22px; }
+  .org__for { font: var(--fw-bold) var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: #18625C; }
+  .org__name { font: 800 var(--fs-xl)/1.15 var(--font-display); }
+  .org__text { color: var(--qw-slate-800); max-width: 34rem; }
+  .org__cta { margin-top: var(--space-2); display: inline-flex; align-items: center; gap: .4em; font: var(--fw-bold) var(--fs-sm)/1 var(--font-display); color: #18625C; }
+  .org__cta :global(svg) { width: 1em; height: 1em; transition: transform .2s; }
+  .org:hover .org__cta :global(svg) { transform: translateX(4px); }
+  .org:focus-visible { outline: 3px solid var(--qw-slate-900); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { .ind:hover, .ind--photo:hover .ind__media img { transform: none; } }
 </style>

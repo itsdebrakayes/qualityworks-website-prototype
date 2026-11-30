@@ -5,99 +5,136 @@
  *
  * URL: /products/. Marked "(proposed overview)" in the docs/03 page map: it is not in the live sitemap and
  *   needs QM-41 confirmation.
- * What: a comparison table (product, what it is, for whom, where it lives) followed by a grid of
- *   ProductCards, then a CtaBand. The point is to tell visitors BEFORE they click which products open a
- *   different platform (qualitywatcher.com, postured.io, the agents marketplace).
- * Persona / CTA (docs/03-page-map-personas.md §2, "Products overview" row): primary B, D; secondary A.
- *   Proof required: none. Primary CTA: product links. Closing CtaBand offers `ctas.contact`.
- * Data: src/data/products.ts (`products`), src/data/site.ts (`ctas.contact`). The "For" column copy is
- *   the hard-coded `forWhom` map below.
+ * What (redesigned 30 Nov 2026 at the project lead's request, following Stacy's original brief):
+ *   1. QualityWatcher AI as the main feature: heading, two CTAs and the live product window (QwDemo, the same
+ *      auto-cycling demo as /qualitywatcher-ai-tools/), so visitors get a look into QualityWatcher first.
+ *   2. The four other products as homepage-style glass cards (.glass-card in surfaces.css), each saying where
+ *      it lives (this site or its own platform) before the click.
+ *   3. "Which product is for you?": an audience-to-product chooser that replaces the old comparison table.
+ *   4. Closing CtaBand.
+ * Data: src/data/products.ts (`products`), src/data/site.ts (`ctas.contact`). Audience copy is the
+ *   hard-coded `forWhom` map below.
  * SEO: inline title/description. Breadcrumbs Home > Products & Innovations produce BreadcrumbList JSON-LD
  *   via BaseLayout. No other JSON-LD.
- * Review/release: no REVIEW/RELEASE logic here (ProductCard changes PRISM's status label by mode).
  * Gotchas:
- *   - A product whose `path` is a full URL (starts with "http") is treated as external: its table link opens
- *     a new tab and the "Where it lives" cell shows the hostname. An internal path plus `externalUrl` reads
- *     "This site, then {host}".
- *   - The external table link sets target/rel only; unlike Button.astro it does not add visually hidden
- *     "(opens in a new tab)" text.
- *   - Adding a product to products.ts without a `forWhom` entry leaves its "For" cell empty.
+ *   - A product whose `path` is a full URL (starts with "http") is external: its link opens a new tab with
+ *     visually hidden "(opens in a new tab)" text, and its label shows the hostname.
+ *   - QwDemo uses fixed element ids, so it can appear only once per page.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
-// People photograph for the section overview header (visual revision, docs/15).
 import { peopleImage } from '../../data/peopleImagery';
 import SectionHeading from '../../components/SectionHeading.astro';
-import ProductCard from '../../components/ProductCard.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
+import Button from '../../components/Button.astro';
+import QwDemo from '../../components/products/QwDemo.astro';
 import { products } from '../../data/products';
 import { ctas } from '../../data/site';
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Products & Innovations' }];
-// Audience copy for the "For" column, keyed by product slug. Page-specific wording, not in products.ts.
 const forWhom: Record<string, string> = { 'qualitywatcher-ai-tools': 'QA teams and automation engineers', 'qualitywatcher-tcm': 'QA teams managing test cases', 'agents-as-a-service': 'Small businesses and business teams', prism: 'Teams running AI in production', posture: 'Suppliers managing cyber risk' };
+const iconFor: Record<string, string> = { 'qualitywatcher-ai-tools': 'spark', 'qualitywatcher-tcm': 'layers', 'agents-as-a-service': 'agent', prism: 'gauge', posture: 'shield' };
+const tintFor: Record<string, string> = { teal: '', green: 'glass-card--green', gold: 'glass-card--gold', slate: 'glass-card--slate' };
+const isExt = (p: (typeof products)[number]) => p.path.startsWith('http');
+const host = (u: string) => new URL(u).hostname.replace('www.', '');
+const where = (p: (typeof products)[number]) => isExt(p) ? host(p.path) : p.externalUrl ? `This site, then ${host(p.externalUrl)}` : 'On this site';
+const qw = products.find((p) => p.slug === 'qualitywatcher-ai-tools')!;
+const others = products.filter((p) => p.slug !== 'qualitywatcher-ai-tools');
 ---
-<BaseLayout seo={{ title: 'Products & Innovations: QualityWatcher, Agents as a Service, PRISM | QualityWorks', description: 'Compare QualityWorks products: QualityWatcher AI tools and test management, Agents as a Service, the PRISM AI output quality standard and Posture.' }} breadcrumbs={crumbs}>
-  <PageHero tone="teal" image={peopleImage('px-5668778')} ui="build" eyebrow="Products & Innovations" title="Software we build, alongside the services we deliver" lede="Products are things you can use or buy; services are work we do with you. Several products live on their own platforms — this page shows where each one lives before you click." breadcrumbs={crumbs} />
-  {/* Comparison table: answers "which product is which and where does it live" before any click. */}
+<BaseLayout seo={{ title: 'Products & Innovations: QualityWatcher, Agents as a Service, PRISM | QualityWorks', description: 'QualityWorks products: QualityWatcher AI testing tools, QualityWatcher test management, Agents as a Service, the PRISM AI output quality standard and Posture.' }} breadcrumbs={crumbs}>
+  <PageHero tone="teal" image={peopleImage('px-5668778')} eyebrow="Products & Innovations" title="Software we build, alongside the services we deliver" lede="Products are things you can use or buy; services are work we do with you. Several products live on their own platforms — this page shows where each one lives before you click." breadcrumbs={crumbs} />
+
+  {/* 1. Main feature: a look into QualityWatcher AI. */}
+  <section class="section surface-white qwf" aria-labelledby="qwf-title">
+    <div class="container">
+      <div class="qwf__head">
+        <div>
+          <p class="eyebrow">Our flagship · {where(qw)}</p>
+          <h2 id="qwf-title" class="qwf__title">QualityWatcher AI</h2>
+          <p class="qwf__lede">{qw.tagline}. Generate test cases from requirements in any format, turn them into automation scripts and get expert automation help — with your QA team reviewing every output.</p>
+        </div>
+        <div class="btn-row btn-row--equal qwf__ctas">
+          <Button href={qw.path} label="Explore QualityWatcher AI" />
+          <Button href={qw.externalUrl!} label="Open QualityWatcher" variant="secondary" />
+        </div>
+      </div>
+      <div class="qwf__window" data-reveal="up"><QwDemo /></div>
+    </div>
+  </section>
+
+  {/* 2. The other four products as homepage glass cards. */}
+  <section class="section surface-mint" aria-labelledby="more-title">
+    <div class="container">
+      <SectionHeading eyebrow="More from QualityWorks" title="Four more ways we help" id="more-title" />
+      <ul class="pcards" data-reveal-stagger>
+        {others.map((p) => (
+          <li class:list={['glass-card', tintFor[p.accent] ?? '']} data-reveal="up">
+            <span class="glass-card__icon" aria-hidden="true"><Icon name={iconFor[p.slug] ?? 'spark'} /></span>
+            <p class="glass-card__label">{where(p)}</p>
+            <h3 class="glass-card__title"><a class="glass-card__link" href={p.path} {...(isExt(p) ? { target: '_blank', rel: 'noopener' } : {})}>{p.name}{isExt(p) && <span class="visually-hidden"> (opens in a new tab)</span>}</a></h3>
+            <p class="glass-card__text">{p.tagline}.</p>
+            <p class="pcards__for"><span>For</span> {forWhom[p.slug]}</p>
+            <span class="glass-card__cta" aria-hidden="true">{isExt(p) ? <>Visit {host(p.path)}<Icon name="external" /></> : <>Learn more<Icon name="arrow" /></>}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 3. Audience-to-product chooser (replaces the comparison table, Janique 30 Nov 2026). */}
   <section class="section surface-white" aria-labelledby="compare-title">
     <div class="container">
-      <SectionHeading eyebrow="Compare" title="Which product is which" id="compare-title" />
-      <div class="table-scroll compare-wrap" data-reveal>
-        <table class="data-table">
-          <caption class="visually-hidden">QualityWorks products compared</caption>
-          <thead><tr><th scope="col">Product</th><th scope="col">What it is</th><th scope="col">For</th><th scope="col">Where it lives</th></tr></thead>
-          <tbody>{products.map((p) => (
-            <tr>
-              <th scope="row"><a href={p.path} {...(p.path.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{p.name}</a></th>
-              <td>{p.tagline}</td>
-              <td>{forWhom[p.slug]}</td>
-              <td>{p.path.startsWith('http') ? <span class="where"><Icon name="external" />{new URL(p.path).hostname.replace('www.', '')}</span> : p.externalUrl ? <span class="where">This site, then {new URL(p.externalUrl).hostname.replace('www.', '')}</span> : 'This site'}</td>
-            </tr>
-          ))}</tbody>
-        </table>
-      </div>
+      <SectionHeading eyebrow="Find your fit" title="Which product is for you?" lede="Start from who you are; we will point you to the right product and tell you where it lives." id="compare-title" />
+      <ul class="chooser" data-reveal-stagger>
+        {products.map((p) => (
+          <li class="chooser__row" data-reveal="up">
+            <span class="chooser__who"><span class="chooser__ico" aria-hidden="true"><Icon name="team" /></span><span><span class="chooser__k">If you are</span>{forWhom[p.slug]}</span></span>
+            <span class="chooser__line" aria-hidden="true"><i></i><Icon name="arrow" /></span>
+            <a class="chooser__product" href={p.path} {...(isExt(p) ? { target: '_blank', rel: 'noopener' } : {})}>
+              <span class="chooser__pico" aria-hidden="true"><Icon name={iconFor[p.slug] ?? 'spark'} /></span>
+              <span><span class="chooser__name">{p.name}</span><span class="chooser__where">{isExt(p) && <Icon name="external" />}{where(p)}</span></span>
+              {isExt(p) && <span class="visually-hidden"> (opens in a new tab)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
-  {/* Product cards (same records as the table) with status badges from ProductCard. */}
-  <section class="section surface-mint" aria-labelledby="all-title">
-    <div class="container">
-      <h2 id="all-title" class="visually-hidden">All products</h2>
-      <div class="pgrid" data-reveal-stagger>{products.map((p, i) => (
-        <div class:list={['pcell', `pcell--${p.accent}`, i === 0 && 'pcell--wide']} data-reveal="up">
-          <div class="ptilt" data-tilt="5">
-            <span class="pcell__icon icon-badge" aria-hidden="true"><Icon name={({ 'qualitywatcher-ai-tools': 'spark', 'qualitywatcher-tcm': 'layers', 'agents-as-a-service': 'agent', prism: 'gauge', posture: 'shield' } as Record<string, string>)[p.slug] ?? 'spark'} /></span>
-            <ProductCard p={p} />
-          </div>
-        </div>
-      ))}</div>
-    </div>
-  </section>
+
   <CtaBand title="Need help choosing between a product and a service?" primary={ctas.contact} />
 </BaseLayout>
 <style>
-  /* "Where it lives" cell: small external-link icon inline with the hostname. */
-  .where { display: inline-flex; gap: 0.35rem; align-items: center; } .where :global(svg) { width: 14px; height: 14px; }
-  /* Row headers (product names): global.css makes every .data-table th sticky with a canvas background,
-     which is meant for column headers, so reset that here. */
-  th[scope="row"] { font-weight: var(--fw-semibold); background: transparent; position: static; }
-  .compare-wrap { border-radius: 22px; border: 1px solid color-mix(in srgb, var(--qw-slate-900) 10%, transparent); }
-  /* Product cards (redesign): equal-height tiles in a bright grid, tilt toward the pointer, accent-coloured
-     icon badge. The first product spans two columns on wide screens. */
-  .pgrid { display: grid; gap: var(--space-5); grid-template-columns: 1fr; align-items: stretch; }
-  @media (min-width: 640px) { .pgrid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { .pgrid { grid-template-columns: repeat(3, 1fr); } }
-  .pcell { height: 100%; }
-  .ptilt { position: relative; height: 100%; }
-  .ptilt :global(.product-card) { height: 100%; display: flex; flex-direction: column; border-radius: 22px; border: 0; border-top: 0; padding-top: var(--space-16); background: var(--qw-white); transition: box-shadow 300ms; }
-  .ptilt :global(.card__body) { flex: 1; display: flex; flex-direction: column; }
-  .ptilt :global(.card__footer) { margin-top: auto; }
-  .ptilt:hover :global(.product-card) { box-shadow: 0 30px 50px -30px rgba(34,43,55,.5); }
-  .pcell__icon { position: absolute; top: var(--space-6); left: var(--space-6); z-index: 1; pointer-events: none; }
-  .pcell--green .pcell__icon { background: var(--qw-green-500); }
-  .pcell--gold .pcell__icon { background: var(--qw-caution); }
-  .pcell--slate .pcell__icon { background: var(--qw-slate-900); color: var(--qw-white); }
-  .pcell--wide .ptilt :global(.product-card) { background: var(--qw-teal-500); --color-heading: var(--qw-slate-900); --color-text: var(--qw-slate-900); --color-muted: var(--qw-slate-900); --color-link: var(--qw-slate-900); color: var(--qw-slate-900); }
-  .pcell--wide .pcell__icon { background: var(--qw-slate-900); color: var(--qw-white); }
-  @media (min-width: 1024px) { .pcell--wide { grid-column: span 2; } }
+  /* Feature: heading row (copy left, buttons right) over the full-width product window. */
+  .qwf__head { display: grid; gap: var(--space-6); align-items: end; margin-bottom: var(--space-10); }
+  @media (min-width: 1024px) { .qwf__head { grid-template-columns: 1.3fr 1fr; gap: var(--space-12); } }
+  .qwf__title { font-size: var(--fs-3xl, 2.5rem); margin: 0 0 var(--space-4); }
+  .qwf__lede { color: var(--color-muted); max-width: 40rem; margin: 0; }
+  .qwf__ctas { justify-self: start; }
+  @media (min-width: 1024px) { .qwf__ctas { justify-self: end; } }
+  .qwf__window { border-radius: 28px; padding: clamp(1rem, .5rem + 2vw, 2rem); background: linear-gradient(160deg, rgba(41,165,154,.18), rgba(236,247,246,.9) 60%); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 40px 80px -40px rgba(17,74,69,.5); }
+  /* Product glass cards: four in a row on desktop. */
+  .pcards { list-style: none; margin: var(--space-10) 0 0; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: stretch; }
+  @media (min-width: 1024px) { .pcards { grid-template-columns: repeat(4, 1fr); } }
+  /* Where-it-lives label holds hostnames: sentence case and normal tracking so long names wrap between words. */
+  .pcards :global(.glass-card__label) { text-transform: none; letter-spacing: .01em; font-size: .8rem; overflow-wrap: anywhere; }
+  .pcards__for { margin: var(--space-2) 0 0; font-size: var(--fs-sm); color: var(--qw-slate-900); }
+  .pcards__for span { font: var(--fw-bold) var(--fs-xs)/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); margin-right: .3em; }
+  /* Chooser: audience on the left, a flowing line, product on the right. */
+  .chooser { list-style: none; margin: var(--space-10) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+  .chooser__row { display: grid; gap: var(--space-3); align-items: center; padding: var(--space-4); border-radius: 18px; background: var(--qw-mint-50); border: 1px solid rgba(41,165,154,.18); }
+  @media (min-width: 900px) { .chooser__row { grid-template-columns: 1fr 7rem 1.1fr; padding: var(--space-4) var(--space-5); } }
+  .chooser__who { display: flex; align-items: center; gap: var(--space-3); color: var(--qw-slate-900); font-weight: var(--fw-semibold); }
+  .chooser__k { display: block; font: var(--fw-bold) var(--fs-xs)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); }
+  .chooser__ico, .chooser__pico { flex: none; width: 2.6rem; height: 2.6rem; border-radius: .8rem; display: grid; place-items: center; background: #fff; color: var(--qw-teal-700); box-shadow: 0 6px 14px -8px rgba(34,43,55,.3); }
+  .chooser__ico :global(svg), .chooser__pico :global(svg) { width: 20px; height: 20px; }
+  .chooser__line { display: none; align-items: center; color: var(--qw-teal-700); }
+  @media (min-width: 900px) { .chooser__line { display: flex; } }
+  .chooser__line i { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--qw-teal-500) 0 6px, transparent 6px 11px); }
+  .chooser__line :global(svg) { width: 18px; height: 18px; }
+  .chooser__product { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 14px; background: #fff; text-decoration: none; color: var(--qw-slate-900); box-shadow: 0 10px 24px -16px rgba(17,74,69,.5); transition: box-shadow .2s; }
+  .chooser__product:hover { box-shadow: 0 16px 30px -16px rgba(17,74,69,.6); }
+  .chooser__pico { background: var(--qw-slate-900); color: #fff; box-shadow: none; }
+  .chooser__name { display: block; font: var(--fw-bold) var(--fs-base)/1.2 var(--font-display); }
+  .chooser__where { display: inline-flex; align-items: center; gap: .3rem; font-size: var(--fs-xs); color: var(--color-muted); }
+  .chooser__where :global(svg) { width: 12px; height: 12px; }
 </style>

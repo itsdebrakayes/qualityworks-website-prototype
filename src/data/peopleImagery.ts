@@ -75,13 +75,13 @@ export const peopleImagery: PeopleImage[] = [
   { id: 'retail-ecommerce', widths: [800, 1600], ratio: 1800 / 1200, focus: '62% 30%',
     alt: 'A senior businesswoman in a cream blazer sits at her desk',
     sourceUrl: `${LIVE}retail-industry.jpg`, licence: 'ai-generated-supplied' },
-  { id: 'social-impact-volunteers', widths: [600], ratio: 1800 / 1200, focus: '62% 30%',
+  { id: 'social-impact-volunteers', widths: [800, 1600], ratio: 1800 / 1200, focus: '62% 30%',
     alt: 'Three senior colleagues discuss a chart on a wall screen',
     sourceUrl: `${LIVE}social-community-impact-industry.jpg`, licence: 'ai-generated-supplied' },
   { id: 'technology-pair', widths: [600], ratio: 1, focus: '50% 35%',
     alt: 'Two colleagues talk beside a desk with code on two monitors',
     sourceUrl: `${LIVE}technology-industry.jpg`, licence: 'live-site-asset-unconfirmed' },
-  { id: 'logistics-warehouse', widths: [600], ratio: 1800 / 1200, focus: '62% 30%',
+  { id: 'logistics-warehouse', widths: [800, 1600], ratio: 1800 / 1200, focus: '62% 30%',
     alt: 'A senior businesswoman sits in a bright office overlooking the city',
     sourceUrl: `${LIVE}logistics-inustry.jpg`, licence: 'ai-generated-supplied' },
   // Section overview headers (added after review: every page reachable as a menu "overview" gets a photo).
@@ -95,7 +95,7 @@ export const peopleImagery: PeopleImage[] = [
     alt: 'A developer raises a fist in celebration in front of a monitor showing code',
     sourceUrl: `${LIVE}AdobeStock_215707658-web-scaled.jpg`, licence: 'live-site-asset-unconfirmed' },
   // 600px source only (no larger original on the live site): soft on large screens; replacement listed in docs/15 §6.
-  { id: 'resources-audience', widths: [600], ratio: 1800 / 1200, focus: '62% 30%',
+  { id: 'resources-audience', widths: [800, 1600], ratio: 1800 / 1200, focus: '62% 30%',
     alt: 'Three senior colleagues review data on a wall screen',
     sourceUrl: `${LIVE}About_Us_Our_Team_image_sm.jpg`, licence: 'ai-generated-supplied' },
   // Executive review, 24-25 Nov 2026 (Stacy Kirk, relayed by the project lead): every person on the site should
