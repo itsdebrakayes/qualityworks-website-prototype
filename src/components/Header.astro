@@ -19,7 +19,7 @@ import { REVIEW } from '../lib/release';
  * Used by: layouts/BaseLayout.astro only, which passes `Astro.url.pathname` on every page.
  *
  * Accessibility:
- * - Disclosure pattern, NOT the ARIA "menu" role: top-level items are <button>s with aria-expanded and
+ * - Disclosure pattern, NOT the ARIA "menu" role: top-level labels are links to the section overview; a chevron <button> beside each has aria-expanded and
  *   aria-controls; panel contents are ordinary links reached with Tab. Hover is never the only way in.
  * - The active section's trigger carries visually hidden "(current section)" text plus a green
  *   underline; the exact current page link has aria-current="page" (AC-NAV-4).
@@ -71,11 +71,17 @@ const isCurrent = (href: string) => norm(href) === cur;
           const wide = (item.groups?.length ?? 0) > 1;
           return (
             <li class:list={['primary-nav__item', { 'is-active': active }]} data-menu-item>
-              {/* Disclosure trigger: the script toggles aria-expanded; aria-controls points at the panel below. */}
-              <button class="primary-nav__trigger" type="button" aria-expanded="false" aria-controls={`menu-${item.id}`} data-menu-trigger>
-                {item.label}{active && <span class="visually-hidden"> (current section)</span>}
-                <Icon name="chevron" />
-              </button>
+              {/* 30 Nov 2026 (project lead): clicking the label goes straight to the section overview; hovering the
+                  item opens the mega panel. The chevron is a separate disclosure button (aria-expanded, aria-controls)
+                  so keyboard and touch users can still open the panel without leaving the page. */}
+              <span class="primary-nav__pair">
+                <a class="primary-nav__trigger" href={item.href} aria-current={isCurrent(item.href ?? '') ? 'page' : undefined} data-menu-link>
+                  {item.label}{active && <span class="visually-hidden"> (current section)</span>}
+                </a>
+                <button class="primary-nav__toggle" type="button" aria-expanded="false" aria-controls={`menu-${item.id}`} data-menu-trigger>
+                  <Icon name="chevron" /><span class="visually-hidden">Show {item.label} menu</span>
+                </button>
+              </span>
               {/* Mega panel: starts hidden, opened by the script. It is positioned against the sticky header, so it
                   spans the full header width directly below the bar (no hover gap). */}
               <div class:list={['mega', { 'mega--wide': wide }]} id={`menu-${item.id}`} data-menu-panel hidden>
@@ -196,19 +202,30 @@ const isCurrent = (href: string) => norm(href) === cur;
   /* Trigger: full bar height so hovering the trigger and entering the panel never crosses a gap.
      ink-1 on slate-800 is 8.71:1. Navigation uses the display face (guide: UI text in Montserrat). nowrap stops
      two-word labels from breaking. */
-  .primary-nav__trigger { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 72px; padding: 0 0.7rem; background: none; border: 0; color: var(--qw-ink-1); font: var(--fw-medium) var(--fs-sm)/1 var(--font-display); cursor: pointer; position: relative; white-space: nowrap; }
+  .primary-nav__pair { position: relative; display: inline-flex; align-items: stretch; }
+  .primary-nav__trigger { display: inline-flex; align-items: center; min-height: 72px; padding: 0 0.1rem 0 0.65rem; color: var(--qw-ink-1); font: var(--fw-medium) var(--fs-sm)/1 var(--font-display); text-decoration: none; white-space: nowrap; }
+  .primary-nav__trigger:hover { text-decoration: none; }
+  .primary-nav__toggle { display: inline-flex; align-items: center; flex: none; padding: 0 0.5rem 0 0.1rem; background: none; border: 0; color: var(--qw-ink-1); cursor: pointer; }
   /* Chevron rotates 180deg while the panel is open. */
-  .primary-nav__trigger :global(svg) { width: 15px; height: 15px; transition: transform var(--dur-base) var(--ease-out); opacity: 0.8; }
-  .primary-nav__trigger[aria-expanded="true"] :global(svg) { transform: rotate(180deg); }
-  /* Underline indicator: a 3px bar along the bottom edge, transparent by default. Open = 35% white;
-     active section = the guide's Green. */
-  .primary-nav__trigger::after { content: ""; position: absolute; left: 0.7rem; right: 0.7rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background var(--dur-base); }
-  .primary-nav__trigger:hover, .primary-nav__trigger[aria-expanded="true"] { color: #fff; }
-  .primary-nav__trigger[aria-expanded="true"]::after { background: rgba(255,255,255,0.35); }
-  .primary-nav__item.is-active .primary-nav__trigger { color: #fff; }
-  .primary-nav__item.is-active .primary-nav__trigger::after { background: var(--qw-green-500); }
-  /* Inset the focus ring (-4px) so it is drawn inside the full-height trigger. */
-  .primary-nav__trigger:focus-visible { outline-offset: -4px; }
+  .primary-nav__toggle :global(svg) { flex: none; width: 15px; height: 15px; transition: transform var(--dur-base) var(--ease-out); opacity: 0.8; }
+  .primary-nav__toggle[aria-expanded="true"] :global(svg) { transform: rotate(180deg); }
+  /* Underline indicator under the label + chevron pair: open = 35% white; active section = the guide's Green. */
+  .primary-nav__pair::after { content: ""; position: absolute; left: 0.65rem; right: 0.5rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background var(--dur-base); pointer-events: none; }
+  .primary-nav__item:hover .primary-nav__trigger, .primary-nav__item:hover .primary-nav__toggle,
+  .primary-nav__pair:has([aria-expanded="true"]) .primary-nav__trigger, .primary-nav__toggle[aria-expanded="true"] { color: #fff; }
+  .primary-nav__pair:has([aria-expanded="true"])::after { background: rgba(255,255,255,0.35); }
+  .primary-nav__item.is-active .primary-nav__trigger, .primary-nav__item.is-active .primary-nav__toggle { color: #fff; }
+  .primary-nav__item.is-active .primary-nav__pair::after { background: var(--qw-green-500); }
+  /* 1024-1279px: the label + chevron pairs need tighter spacing to fit the bar (QA-07 at 1024px). */
+  @media (max-width: 1279px) {
+    .primary-nav__list { gap: 0; }
+    .primary-nav__trigger { padding-left: 0.32rem; }
+    .primary-nav__toggle { padding-right: 0.2rem; }
+    .primary-nav__toggle :global(svg) { width: 13px; height: 13px; }
+    .primary-nav__pair::after { left: 0.32rem; right: 0.2rem; }
+  }
+  /* Inset focus rings so they are drawn inside the full-height bar. */
+  .primary-nav__trigger:focus-visible, .primary-nav__toggle:focus-visible { outline-offset: -4px; }
 
   /* Mega panel: anchored to the header bottom edge (top:100%), so there is no hover gap. */
   /* The panel is a white surface inside the dark header, so it re-maps the colour tokens (focus ring,
@@ -221,6 +238,9 @@ const isCurrent = (href: string) => norm(href) === cur;
      14-22rem column instead of stretching. */
   .mega__groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-8); }
   .mega:not(.mega--wide) .mega__groups { grid-template-columns: minmax(14rem, 22rem); }
+  /* Wide panels: every group heading takes two lines' height with its text on the bottom line, so the rules
+     under "Improve Software Quality" and the two-line headings line up (Janique, 30 Nov 2026). */
+  .mega--wide .mega__heading { min-height: calc(2.5em + var(--space-2)); display: flex; align-items: flex-end; }
   .mega__heading { font: 800 var(--fs-base)/1.25 var(--font-display); letter-spacing: -0.01em; text-transform: none; color: var(--qw-slate-900); margin: 0 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--qw-line); }
   .mega ul { list-style: none; margin: 0; padding: 0; }
   /* Link rows: the negative inline margin cancels the padding, so link text lines up with the group
@@ -357,7 +377,8 @@ const isCurrent = (href: string) => norm(href) === cur;
 
   items.forEach((item) => {
     const { trigger, panel } = parts(item);
-    // Click/tap toggles. Keyboard Enter/Space also fire "click" on a <button>, so this covers keyboards too.
+    // The chevron button toggles on click/tap (Enter/Space on a <button> fire "click" too). The label itself is a
+    // plain link to the section overview, so clicking it navigates.
     trigger.addEventListener('click', () => (panel.hidden ? open(item) : close(item)));
     // Hover intent, fine mouse pointers only.
     item.addEventListener('pointerenter', (e) => {
@@ -384,7 +405,7 @@ const isCurrent = (href: string) => norm(href) === cur;
     // focuses its first link.
     item.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); close(item, true); }
-      if (e.key === 'ArrowDown' && document.activeElement === trigger) {
+      if (e.key === 'ArrowDown' && (document.activeElement === trigger || document.activeElement === item.querySelector('[data-menu-link]'))) {
         e.preventDefault(); open(item); panel.querySelector<HTMLAnchorElement>('a')?.focus();
       }
     });

@@ -379,8 +379,8 @@ const faqOpen = await det.evaluate((d) => d.open);
 rec('QA-28', 'BR-8 Accordion', 'FAQ accordion', 'Keyboard toggles; expanded state exposed natively by <details>', faqOpen, `second item open after Enter: ${faqOpen}`);
 const rm = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
 await rm.goto(BASE + '/', { waitUntil: 'networkidle' });
-const op = await rm.$eval('.reveal', (e) => getComputedStyle(e).opacity);
-rec('QA-29', 'BR-11 Reduced motion', 'Reveal animations', 'With prefers-reduced-motion, content is fully visible without animation', op === '1', `opacity of first .reveal: ${op}`);
+const op = await rm.$eval('[data-reveal], .reveal', (e) => getComputedStyle(e).opacity);
+rec('QA-29', 'BR-11 Reduced motion', 'Reveal animations', 'With prefers-reduced-motion, content is fully visible without animation', op === '1', `opacity of first [data-reveal]: ${op}`);
 await rm.close();
 
 rec('QA-30', 'Runtime', 'All QA pages', 'No uncaught JavaScript errors', consoleErrors.length === 0, consoleErrors.length ? consoleErrors.slice(0, 3).join(' | ') : 'No page errors');

@@ -148,3 +148,31 @@ main { overflow-x: clip; }
 .btn-row.btn-row--equal { display: flex; flex-wrap: wrap; width: 100%; max-width: 36rem; }
 .btn-row.btn-row--equal > .btn, .btn-row.btn-row--equal > a { flex: 1 1 0; min-width: max-content; white-space: nowrap; justify-content: center; }
 @media (max-width: 559px) { .btn-row.btn-row--equal > .btn, .btn-row.btn-row--equal > a { flex-basis: 100%; min-width: 0; white-space: normal; } }
+
+/* ---------- Photo scene (30 Nov 2026) ----------
+   The homepage hero's treatment, shared by every inner-page hero with a photo (PageHero) and every closing
+   band (CtaBand), so the whole site uses ONE gradient (Janique, 27 and 30 Nov 2026: "make this similar to the
+   hero section, less prominent with the teal"; project lead: "the exact same gradient across all of the pages").
+   Desktop: the photo fills the band; .photo-scene__overlay lays a subtle dark gradient behind the copy (white text)
+   plus a faint teal tint from the left edge that fades out exactly where the text column begins (--text-x).
+   Phones/tablets: the photo sits on top and the copy sits on the same dark base below it.
+   Keep these two gradient layers identical to .hero__teal in pages/index.astro. */
+.photo-scene { position: relative; overflow: hidden; background-color: #0C1C21; color: var(--color-text);
+  --text-x: max(var(--gutter), calc((100% - var(--container)) / 2)); }
+.photo-scene__overlay { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(41,165,154,.55) 0%, rgba(41,165,154,.3) calc(var(--text-x) * .6), rgba(41,165,154,0) var(--text-x)),
+    linear-gradient(90deg, rgba(9,22,27,.78) 0%, rgba(9,22,27,.66) 34%, rgba(9,22,27,.3) 55%, rgba(9,22,27,0) 70%); }
+/* Same buttons as the homepage hero: white primary, white outline secondary. */
+.photo-scene .btn:not(.btn--secondary):not(.btn--ghost) { --btn-bg: #fff; --btn-fg: var(--qw-slate-900); --btn-border: #fff; }
+.photo-scene .btn:not(.btn--secondary):not(.btn--ghost):hover { --btn-bg: var(--qw-mint-50); --btn-border: var(--qw-mint-50); }
+.photo-scene .btn--secondary { --btn-fg: #fff; --btn-border: rgba(255,255,255,.7); }
+.photo-scene .btn--secondary:not(:hover) { --btn-border: rgba(255,255,255,.7); }
+.photo-scene .btn--secondary:hover { --btn-bg: #fff; --btn-fg: var(--qw-slate-900); --btn-border: #fff; }
+.photo-scene .eyebrow { color: #7FDCC9; }
+.photo-scene .eyebrow::before { background: #7FDCC9; }
+.photo-scene h1, .photo-scene h2 { color: #fff; }
+.photo-scene .lede, .photo-scene p { color: rgba(255,255,255,.86); }
+/* A lone button in an equal-width row keeps its natural width (min. 16rem) instead of stretching across. */
+.btn-row.btn-row--equal > :only-child { flex: 0 1 auto; min-width: 16rem; }
+@media (max-width: 559px) { .btn-row.btn-row--equal > :only-child { flex-basis: 100%; min-width: 0; } }

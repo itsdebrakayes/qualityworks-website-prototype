@@ -1,7 +1,7 @@
 {
- "runAt": "2026-11-20T18:37:06.433Z",
+ "runAt": "2026-11-30T18:58:44.158Z",
  "base": "http://localhost:4321",
- "routes": 101,
+ "routes": 97,
  "externalLinks": [
   "https://agents.qualityworkscg.com/",
   "https://apnews.com/article/small-business-artificial-intelligence-productivity-f6fa7b2a1ce0a9f2e5b8b48670b3098a",
@@ -130,9 +130,9 @@
   {
    "id": "QA-01",
    "ac": "BR-10 SEO",
-   "area": "All 101 routes",
+   "area": "All 97 routes",
    "expected": "Exactly one H1 per page and no skipped heading levels",
-   "actual": "101 pages: 1 H1 each, no level skips",
+   "actual": "97 pages: 1 H1 each, no level skips",
    "status": "Pass",
    "evidence": "qa-output/results.json",
    "issue": ""
@@ -202,7 +202,7 @@
    "ac": "BR-11 Responsive",
    "area": "All routes @360px",
    "expected": "No horizontal scrolling",
-   "actual": "101 routes, no horizontal overflow",
+   "actual": "97 routes, no horizontal overflow",
    "status": "Pass",
    "evidence": "qa-output/evidence/360-*.png",
    "issue": ""
@@ -212,7 +212,7 @@
    "ac": "BR-11 Responsive",
    "area": "All routes @640px (approx. 200% zoom of 1280)",
    "expected": "No horizontal scrolling",
-   "actual": "101 routes, no horizontal overflow",
+   "actual": "97 routes, no horizontal overflow",
    "status": "Pass",
    "evidence": "qa-output/evidence/640-*.png",
    "issue": ""
@@ -222,7 +222,7 @@
    "ac": "BR-11 Responsive",
    "area": "All routes @768px",
    "expected": "No horizontal scrolling",
-   "actual": "101 routes, no horizontal overflow",
+   "actual": "97 routes, no horizontal overflow",
    "status": "Pass",
    "evidence": "qa-output/evidence/768-*.png",
    "issue": ""
@@ -232,7 +232,7 @@
    "ac": "BR-11 Responsive",
    "area": "All routes @1024px",
    "expected": "No horizontal scrolling",
-   "actual": "101 routes, no horizontal overflow",
+   "actual": "97 routes, no horizontal overflow",
    "status": "Pass",
    "evidence": "qa-output/evidence/1024-*.png",
    "issue": ""
@@ -242,7 +242,7 @@
    "ac": "BR-11 Responsive",
    "area": "All routes @1440px",
    "expected": "No horizontal scrolling",
-   "actual": "101 routes, no horizontal overflow",
+   "actual": "97 routes, no horizontal overflow",
    "status": "Pass",
    "evidence": "qa-output/evidence/1440-*.png",
    "issue": ""
@@ -331,8 +331,8 @@
    "id": "QA-16",
    "ac": "BR-7.1",
    "area": "Homepage hero",
-   "expected": "Two hero CTAs to different approved destinations; three pathway cards start above the fold at 1440×900",
-   "actual": "CTAs: /contact-us/ | /services/; pathways: /services/full-stack-testing/ | /services/custom-software-development/ | /services/ai-service/; above fold: true",
+   "expected": "Two hero CTAs to different destinations; three pathway cards in view at 1440×900 once the scroll intro completes",
+   "actual": "CTAs: /services/test-automation/ | /contact-us/; pathways: /services/full-stack-testing/ | /services/custom-software-development/ | /services/ai-service/; above fold: true",
    "status": "Pass",
    "evidence": "qa-output/evidence/1440-home.png",
    "issue": ""
@@ -342,7 +342,7 @@
    "ac": "BR-7.1",
    "area": "Homepage service links",
    "expected": "Service links route to the matching service detail pages",
-   "actual": "9 links, all resolve",
+   "actual": "6 links, all resolve",
    "status": "Pass",
    "evidence": "",
    "issue": ""
@@ -422,7 +422,7 @@
    "ac": "BR-7.9",
    "area": "Resource hub filters",
    "expected": "Type chips (aria-pressed) and topic filter combine; empty state on no match",
-   "actual": "all:18 events:5 events+AI empty:true",
+   "actual": "all:13 whitepapers:2 whitepapers+Diversity empty:true",
    "status": "Pass",
    "evidence": "",
    "issue": ""
@@ -430,12 +430,12 @@
   {
    "id": "QA-26",
    "ac": "BR-7.11",
-   "area": "Event states",
-   "expected": "Past, cancelled and date-TBC events never offer registration; the upcoming fixture shows a disabled, labelled demo control (no placeholder link)",
-   "actual": "violations:none; upcoming fixture demo control:1",
+   "area": "Events removed",
+   "expected": "No /events/ pages are built and no page links to them (old URLs redirect to /resources/ via _redirects)",
+   "actual": "/events/ status:404; links to /events on a sample page:0",
    "status": "Pass",
    "evidence": "",
-   "issue": "Live homepage currently promotes past PNSQC 2026 as next event (audit C-03)"
+   "issue": ""
   },
   {
    "id": "QA-27",
@@ -462,7 +462,7 @@
    "ac": "BR-11 Reduced motion",
    "area": "Reveal animations",
    "expected": "With prefers-reduced-motion, content is fully visible without animation",
-   "actual": "opacity of first .reveal: 1",
+   "actual": "opacity of first [data-reveal]: 1",
    "status": "Pass",
    "evidence": "",
    "issue": ""

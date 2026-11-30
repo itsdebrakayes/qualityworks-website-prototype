@@ -106,10 +106,10 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
         {/* Tagline per the brand guide: title case, always with the period. */}
         <h1 id="hero-title" class="display" data-words><span class="word" style="--w:0">Engineered</span><br /><span class="word" style="--w:1">for</span> <span class="word hero__excel" style="--w:2">Excellence.</span></h1>
         <p class="lede hero__lede" data-reveal style="--i:3">Your vision deserves exceptional software. We bring the people, precision and AI-powered expertise to make it happen.</p>
-        <div class="hero__card" data-cycle="6000" data-reveal style="--i:4">
+        <div class="hero__card" data-cycle="6000" data-reveal style="--i:4; --cycle-ms:6000ms">
           <div class="hero__tabs" role="tablist" aria-label="What we do">
             {heroTabs.map((t, i) => (
-              <button type="button" class="hero__tab" role="tab" id={`hero-tab-${i}`} aria-controls={`hero-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-cycle-tab={i}>{t.label}</button>
+              <button type="button" class="hero__tab" role="tab" id={`hero-tab-${i}`} aria-controls={`hero-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-cycle-tab={i}><span class="hero__tab-num" aria-hidden="true">0{i + 1}</span><span class="hero__tab-label">{t.label}</span><span class="hero__tab-bar" aria-hidden="true"></span></button>
             ))}
           </div>
           {heroTabs.map((t, i) => (
@@ -348,10 +348,23 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
   .hero__card { margin-top: var(--space-6); max-width: 40rem; padding: var(--space-4) var(--space-5) var(--space-5); border-radius: 22px;
     background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.42)); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
     border: 1px solid rgba(255,255,255,.75); box-shadow: 0 24px 50px -24px rgba(17,74,69,.5), inset 0 1px 0 rgba(255,255,255,.9); }
-  .hero__tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(34,43,55,.1); margin-bottom: var(--space-4); }
-  .hero__tab { border: 0; cursor: pointer; padding: .5em 1em; border-radius: 999px; background: transparent; color: var(--qw-slate-900); font: 700 var(--fs-sm)/1.2 var(--font-display); transition: background 250ms, color 250ms; }
-  .hero__tab:hover { background: rgba(255,255,255,.6); }
-  .hero__tab[aria-selected="true"] { background: var(--qw-slate-900); color: #fff; }
+  /* Service switcher (redesigned 30 Nov 2026): the three services as a numbered row across the full card
+     width, each with a progress line that fills while the card auto-advances (motion.ts adds .is-ticking). */
+  .hero__card { padding: 0; overflow: hidden; }
+  .hero__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid rgba(34,43,55,.14); }
+  .hero__tab { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; border: 0; cursor: pointer; padding: 14px 18px 16px; background: transparent; color: var(--qw-slate-900); text-align: left; opacity: .6; transition: opacity 250ms, background 250ms; }
+  .hero__tab + .hero__tab { border-left: 1px solid rgba(34,43,55,.1); }
+  .hero__tab:hover { opacity: .9; background: rgba(255,255,255,.25); }
+  .hero__tab[aria-selected="true"] { opacity: 1; }
+  .hero__tab-num { font: 800 .7rem/1 var(--font-display); letter-spacing: .12em; color: var(--qw-teal-800); }
+  .hero__tab-label { font: 700 var(--fs-sm)/1.25 var(--font-display); }
+  .hero__tab-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; }
+  .hero__tab-bar::after { content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: var(--qw-slate-900); }
+  .hero__tab[aria-selected="true"] .hero__tab-bar::after { transform: scaleX(1); }
+  .hero__card.is-ticking .hero__tab[aria-selected="true"] .hero__tab-bar::after { animation: heroTick var(--cycle-ms, 6000ms) linear both; }
+  @keyframes heroTick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .hero__card.is-ticking .hero__tab[aria-selected="true"] .hero__tab-bar::after { animation: none; } }
+  .hero__panel { padding: var(--space-4) var(--space-5) var(--space-5); }
   .hero__panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
   .hero__panel[hidden] { display: none; }
   .hero__panel p { margin: 0; flex: 1 1 16rem; font-size: var(--fs-base); line-height: 1.55; color: var(--qw-slate-900); }
@@ -363,8 +376,8 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
     /* On the solid teal block the light end of the gradient disappears: keep it dark. */
     .hero__excel { background: linear-gradient(95deg, var(--qw-slate-900) 0%, #0E3B38 100%); -webkit-background-clip: text; background-clip: text; }
     .hero__eyebrow { color: var(--qw-slate-900); }
-    .hero__tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border-radius: 16px; }
-    .hero__tab { font-size: .8rem; padding: .6em .4em; border-radius: 12px; text-align: center; }
+    .hero__tab { padding: 12px 12px 14px; }
+    .hero__tab-label { font-size: .8rem; }
   }
   @media (min-width: 1024px) {
     .hero { display: flex; align-items: center; padding-block: var(--space-12) 8.5rem; min-height: 100vh; }
@@ -384,11 +397,18 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
     .hero__excel { background: linear-gradient(95deg, #fff 0%, #fff 22%, #A6EEDD 48%, #5FD6B3 75%, #2CAF81 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero__lede { color: rgba(255,255,255,.86); }
     /* More opaque so the description reads easily over the photo (Janique, 26 Nov 2026). */
-    .hero__card { background: linear-gradient(160deg, rgba(14,40,46,.78), rgba(9,22,27,.72)); border-color: rgba(255,255,255,.22); box-shadow: 0 24px 50px -24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25); }
-    .hero__tabs { background: rgba(0,0,0,.25); }
-    .hero__tab { color: #fff; }
-    .hero__tab:hover { background: rgba(255,255,255,.14); }
-    .hero__tab[aria-selected="true"] { background: #fff; color: var(--qw-slate-900); }
+    /* Near-solid dark card so every line reads cleanly over the photo (Janique, 26 and 27 Nov 2026). */
+    .hero__card { background: rgba(10,24,29,.84); border-color: rgba(255,255,255,.14); box-shadow: 0 30px 60px -30px rgba(0,0,0,.75); }
+    .hero__tabs { border-bottom-color: rgba(255,255,255,.14); }
+    .hero__tab { color: #fff; opacity: .58; }
+    .hero__tab + .hero__tab { border-left-color: rgba(255,255,255,.1); }
+    .hero__tab:hover { opacity: .9; background: rgba(255,255,255,.05); }
+    .hero__tab[aria-selected="true"] { opacity: 1; background: rgba(255,255,255,.06); }
+    .hero__tab-num { color: #7FDCC9; }
+    .hero__card { max-width: 44rem; }
+    .hero__tab-label { white-space: nowrap; }
+    .hero__tab-bar { background: rgba(255,255,255,.08); }
+    .hero__tab-bar::after { background: linear-gradient(90deg, #29A59A, #5FD6B3); }
     .hero__panel p { color: #fff; }
     .hero__explore { --btn-bg: #fff; --btn-fg: var(--qw-slate-900); --btn-border: #fff; }
     .hero__contact { --btn-fg: #fff; --btn-border: rgba(255,255,255,.7); }

@@ -59,8 +59,12 @@ const headingId = `cta-band-${Math.random().toString(36).slice(2, 8)}`;
 ---
 {/* Redesign (docs/16 §4): a bright colour block (Teal or Green, slate-900 text) with a people photo that
     blends into the block on its left edge, like the page heroes. Buttons are equal width. */}
-<section class:list={['cta-band', `surface-${tone}`, { 'cta-band--photo': !!img }]} aria-labelledby={headingId}>
-  {img && <img class="cta-band__img" src={peopleSrc(img)} srcset={peopleSrcset(img)} sizes="(min-width: 960px) 45vw, 100vw" alt="" width="1600" height={Math.round(1600 / img.ratio)} loading="lazy" decoding="async" style={`object-position:${img.focus}`} />}
+{/* 30 Nov 2026: every closing band now uses the homepage hero's scene (dark base, full-bleed photo, the same
+    dark + faint teal left gradient, white text) instead of a bright teal/green block. `tone` is kept for old
+    call sites but no longer changes the colour. */}
+<section class:list={['cta-band', 'photo-scene', 'surface-dark', { 'cta-band--photo': !!img }]} data-tone={tone} aria-labelledby={headingId}>
+  {img && <img class="cta-band__img" src={peopleSrc(img)} srcset={peopleSrcset(img)} sizes="100vw" alt="" width="1600" height={Math.round(1600 / img.ratio)} loading="lazy" decoding="async" style={`object-position:${img.focus}`} />}
+  <span class="photo-scene__overlay" aria-hidden="true"></span>
   <div class="container cta-band__inner">
     <div data-reveal="up">
       <p class="eyebrow">{eyebrow}</p>
@@ -80,16 +84,19 @@ const headingId = `cta-band-${Math.random().toString(36).slice(2, 8)}`;
   .cta-band h2 { margin-bottom: var(--space-4); }
   .cta-band__text { font-size: var(--fs-md); margin: 0; max-width: 34rem; }
   .cta-band__ctas { margin-top: var(--space-8); }
-  /* Photo is decorative here (alt=""): the people imagery supports, the heading carries the message.
-     Phones/tablets: the photo sits on top, full width, fading into the colour block (kept on mobile at the
-     project lead's request, 25 Nov 2026: Stacy approved this band including its photo). */
+  /* Photo is decorative here (alt=""): the heading carries the message. Phones/tablets: the photo sits on top,
+     full width, fading into the dark base (kept on mobile at the project lead's request, 25 Nov 2026). */
   .cta-band--photo { padding-top: 0; }
   .cta-band__img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin-bottom: var(--space-6);
     -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
+  .cta-band--photo .photo-scene__overlay { display: none; }
+  /* No photo (detail pages): a soft teal glow on the right keeps the dark band from looking flat. */
+  .cta-band:not(.cta-band--photo)::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 120% at 100% 50%, rgba(41,165,154,.22), transparent 70%); }
   @media (min-width: 960px) {
-    .cta-band--photo { padding-top: clamp(4rem, 3rem + 4vw, 7rem); }
-    .cta-band__img { margin: 0; aspect-ratio: auto; }
-    .cta-band__img { display: block; position: absolute; top: 0; right: 0; bottom: 0; width: 48%; height: 100%; object-fit: cover;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
+    .cta-band--photo { padding-top: clamp(4rem, 3rem + 4vw, 7rem); min-height: 28rem; display: flex; align-items: center; }
+    .cta-band--photo .cta-band__inner { width: 100%; }
+    .cta-band__img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
+    .cta-band--photo .photo-scene__overlay { display: block; }
   }
 </style>

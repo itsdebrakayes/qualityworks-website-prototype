@@ -52,12 +52,14 @@ const industries = new Set(clients.map((c) => c.industry).filter((i) => !/confir
     background: linear-gradient(160deg, rgba(41,165,154,.16) 0%, rgba(255,255,255,.96) 70%);
     box-shadow: 0 10px 26px rgba(34,43,55,.08), 0 1px 2px rgba(34,43,55,.05), inset 0 1px 0 #fff;
     transition: transform 450ms cubic-bezier(.2,1.4,.4,1), box-shadow 300ms; }
-  .lc__b img { width: 78%; height: 78%; object-fit: contain; filter: grayscale(1) contrast(1.1); opacity: .82; transition: filter 300ms, opacity 300ms; }
+  /* Real, full-colour client logos (project lead, 30 Nov 2026: no grey tone over them). */
+  .lc__b img { width: 78%; height: 78%; object-fit: contain; }
   .lc__b--name { background: linear-gradient(160deg, rgba(41,165,154,.34) 0%, rgba(255,255,255,.96) 78%); }
   .lc__b--name[data-size="1"] { background: linear-gradient(160deg, rgba(44,175,129,.34) 0%, rgba(255,255,255,.96) 78%); }
   .lc__nm { padding: 0 14%; color: var(--qw-slate-900); text-align: center; font: 800 clamp(.6rem, .4rem + .5vw, .95rem)/1.15 var(--font-display); }
+  /* Small name bubbles (e.g. Legacy.com): more inner padding so the name never touches the edge (Janique, 27 Nov 2026). */
+  .lc__b--name[data-size="1"] .lc__nm { padding: 0 24%; font-size: clamp(.52rem, .34rem + .42vw, .8rem); overflow-wrap: anywhere; }
   .lc__b:hover, .lc__b:focus-visible, .lc__b.is-open { transform: scale(1.28) translateY(-6px); box-shadow: 0 30px 60px -20px rgba(29,118,111,.6), inset 0 1px 0 #fff; }
-  .lc__b:hover img, .lc__b:focus-visible img, .lc__b.is-open img { filter: none; opacity: 1; }
   .lc__tip { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 8px) scale(.8); opacity: 0; pointer-events: none; white-space: nowrap; padding: .6em 1em; border-radius: 14px;
     background: rgba(34,43,55,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; display: grid; gap: 2px; text-align: center; font-size: .78rem; transition: opacity 250ms, transform 300ms cubic-bezier(.2,1.4,.4,1); }
   .lc__tip strong { font: 800 .85rem/1.2 var(--font-display); }

@@ -58,8 +58,13 @@ const surface = { teal: 'surface-teal', green: 'surface-green', mint: 'surface-m
 const uiSet = ui && false ? ui : null; // chips disabled site-wide by request; the `ui` prop is ignored
 // Split the title into words for the staggered rise (CSS in motion.css; static without JS / reduced motion).
 const words = title.split(' ');
+// Teal/green heroes without a photo (e.g. Agents as a Service with its aside) also take the dark scene, so no
+// page header is a bright teal block any more (Janique, 27 Nov 2026: "teal gradient being super prominent").
+const scene = showImage || tone === 'teal' || tone === 'green';
 ---
-<section class:list={['page-hero', `page-hero--${tone}`, surface, { 'page-hero--photo': showImage, 'page-hero--compact': compact }]} data-pointer-scene={showImage ? '' : undefined}>
+{/* With a photo, every hero uses the homepage hero's scene (full-bleed photo, dark + faint teal left gradient,
+    white text) whatever tone the page asks for (30 Nov 2026). Without a photo the tone colour block remains. */}
+<section class:list={['page-hero', scene ? ['photo-scene', 'surface-dark', { 'page-hero--photo': showImage, 'page-hero--scene-plain': !showImage }] : [`page-hero--${tone}`, surface], { 'page-hero--compact': compact }]} data-pointer-scene={showImage ? '' : undefined}>
   {/* Decorative colour blocks for heroes without a photo (no gradients). */}
   {!showImage && !hasAside && !compact && (tone === 'mint' || tone === 'white') && (
     <div class="page-hero__shapes" aria-hidden="true"><span class="ph-shape ph-shape--a" data-parallax="0.08"></span><span class="ph-shape ph-shape--b" data-parallax="0.16"></span></div>
@@ -69,6 +74,7 @@ const words = title.split(' ');
       <img class="page-hero__img" src={peopleSrc(image)} srcset={peopleSrcset(image)} sizes="(min-width: 1024px) 60vw, 100vw"
         alt={image.alt} width="1600" height={Math.round(1600 / image.ratio)} loading="eager" fetchpriority="high" decoding="async"
         style={`object-position: ${image.focus}`} />
+      <span class="photo-scene__overlay" aria-hidden="true"></span>
       {uiSet && <FloatingUI set={uiSet} />}
     </div>
   )}
@@ -99,7 +105,10 @@ const words = title.split(' ');
   .page-hero--compact h1 { font-size: var(--fs-2xl); }
   .page-hero__copy .lede { margin-bottom: 0; max-width: 38rem; }
   .page-hero__rule { margin-top: var(--space-8); }
-  .page-hero__ctas { margin-top: var(--space-8); }
+  .page-hero__ctas { margin-top: var(--space-8); max-width: 40rem; }
+  /* Scene hero without a photo: a soft teal glow on the right instead of a picture. */
+  .page-hero--scene-plain::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(55% 90% at 100% 40%, rgba(41,165,154,.28), transparent 70%), linear-gradient(90deg, rgba(41,165,154,.55) 0%, rgba(41,165,154,0) var(--text-x)); }
   /* On bright blocks the gradient rule would disappear into the background; use solid slate instead. */
   .page-hero--teal .page-hero__rule, .page-hero--green .page-hero__rule { background: var(--qw-slate-900); }
 
@@ -110,19 +119,20 @@ const words = title.split(' ');
   .ph-shape--b { width: clamp(120px, 14vw, 220px); aspect-ratio: 1; right: 18%; bottom: -12%; background: var(--qw-green-500); }
   @media (max-width: 767px) { .ph-shape--a { opacity: 0.35; } .ph-shape--b { display: none; } }
 
-  /* Photo hero. Phones/tablets: plain edge-to-edge 16:9 picture on top, copy below on the colour block. */
+  /* Photo hero (scene). Phones/tablets: the photo on top (16:9), fading into the dark base; copy below. */
   .page-hero--photo { padding-top: 0; }
   .page-hero__media { position: relative; margin-bottom: var(--space-8); }
-  .page-hero__img { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+  .page-hero__img { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover;
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+  .page-hero__media .photo-scene__overlay { display: none; }
   @media (min-width: 1024px) {
-    /* Desktop: the photo fills the right 60% at full height and fades into the colour block on its left edge
-       (a mask, so it blends into whichever surface colour the hero uses). Copy stays on the solid part. */
-    .page-hero--photo { padding-top: var(--space-16); min-height: 34rem; display: flex; align-items: center; }
+    /* Desktop: the photo fills the whole band behind the copy, exactly like the homepage hero. */
+    .page-hero--photo { padding-block: var(--space-20); min-height: 36rem; display: flex; align-items: center; }
     .page-hero--photo .page-hero__grid { width: 100%; }
-    .page-hero__media { position: absolute; top: 0; right: 0; bottom: 0; width: 60%; margin: 0; }
-    .page-hero__img { width: 100%; height: 100%; aspect-ratio: auto;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%); }
-    .page-hero--photo .page-hero__copy { max-width: min(34rem, 40vw); }
+    .page-hero__media { position: absolute; inset: 0; margin: 0; }
+    .page-hero__img { width: 100%; height: 100%; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
+    .page-hero__media .photo-scene__overlay { display: block; }
+    .page-hero--photo .page-hero__copy { max-width: 38rem; }
   }
   @media (max-width: 1023px) { .page-hero__media :global(.fui) { display: none; } }
 

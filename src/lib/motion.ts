@@ -161,7 +161,11 @@ function initCycle() {
       tabs.forEach((t) => { const on = t.dataset.cycleTab === String(i); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
       panels.forEach((p) => { const on = p.dataset.cyclePanel === String(i); p.classList.toggle('is-active', on); p.hidden = !on && p.hasAttribute('data-cycle-hide'); });
     };
-    const loop = () => { clearTimeout(timer); if (!stopped && !paused && visible) timer = window.setTimeout(() => { set(i + 1); loop(); }, every); };
+    // .is-ticking is on while the auto-advance timer runs (restarted each step) so a progress line can show it.
+    const loop = () => {
+      clearTimeout(timer); box.classList.remove('is-ticking');
+      if (!stopped && !paused && visible) { void box.offsetWidth; box.classList.add('is-ticking'); timer = window.setTimeout(() => { set(i + 1); loop(); }, every); }
+    };
     tabs.forEach((t) => {
       t.addEventListener('click', () => { stopped = true; set(parseInt(t.dataset.cycleTab!, 10)); });
       t.addEventListener('keydown', (e) => {
