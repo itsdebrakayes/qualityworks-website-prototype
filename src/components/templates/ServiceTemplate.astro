@@ -111,7 +111,8 @@ const considerPhotoBySlug: Record<string, string> = {
 };
 const heroPhoto = peopleImage(servicePhotoBySlug[s.slug] ?? { quality: 'svc-testing', build: 'svc-build', ai: 'svc-agents' }[pw]);
 const considerPhoto = peopleImage(considerPhotoBySlug[s.slug] ?? 'exec-boardroom');
-const considerSurface = ({ quality: 'surface-teal', build: 'surface-mint', ai: 'surface-green' } as const)[pw];
+// Dark band (hero palette) for testing and AI pages, mint for build pages (30 Nov 2026: no bright teal/green blocks).
+const considerSurface = ({ quality: 'surface-dark band-dark', build: 'surface-mint', ai: 'surface-dark band-dark' } as const)[pw];
 // Capabilities layout: quality services get the interactive explorer; build/ai (and engagement models) a bento.
 const useExplorer = pw === 'quality' && s.kind !== 'engagement-model' && s.capabilities.length >= 3 && siblingIndex % 2 === 0;
 // Bento spans: rows of [4,2] / [2,4] / [2,2,2] so every row fills 6 columns and tiles in a row share height.

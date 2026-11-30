@@ -205,3 +205,18 @@ main { overflow-x: clip; }
 .glass-card__cta { margin-top: auto; padding-top: var(--space-4); display: inline-flex; align-items: center; gap: .4em; font: var(--fw-bold) var(--fs-sm)/1 var(--font-display); color: var(--tint-ink); }
 .glass-card__cta svg { width: 1em; height: 1em; transition: transform var(--dur-base) var(--ease-out); }
 .glass-card:hover .glass-card__cta svg { transform: translateX(4px); }
+
+/* ---------- Dark band (30 Nov 2026) ----------
+   Full-width sections that used to be bright teal or green blocks (service "What to know" scenes, industry
+   considerations, the Agents as a Service flow) now use the hero palette: the photo-scene base with the same
+   faint teal from the left edge and a soft teal glow on the right. Pair with .surface-dark for text tokens. */
+.band-dark { position: relative; background-color: #0C1C21 !important; color: var(--color-text);
+  --text-x: max(var(--gutter), calc((100% - var(--container)) / 2));
+  background-image: linear-gradient(90deg, rgba(41,165,154,.45) 0%, rgba(41,165,154,.2) calc(var(--text-x) * .6), rgba(41,165,154,0) var(--text-x)),
+    radial-gradient(55% 80% at 100% 30%, rgba(41,165,154,.18), transparent 70%) !important; }
+.band-dark .eyebrow { color: #7FDCC9; }
+.band-dark .eyebrow::before { background: #7FDCC9; }
+.band-dark h2 { color: #fff; }
+/* White cards inside a dark band keep their light-surface text colours. */
+.band-dark :is(.consider, .card, .steps__card, .glass-card) { --color-heading: var(--qw-slate-900); --color-text: var(--qw-slate-800); --color-muted: var(--qw-muted); --color-link: var(--qw-teal-700); color: var(--qw-slate-800); }
+.band-dark :is(.consider, .card, .steps__card, .glass-card) :is(h2, h3, h4) { color: var(--qw-slate-900); }

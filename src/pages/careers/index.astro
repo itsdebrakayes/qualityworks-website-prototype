@@ -290,6 +290,34 @@ const officeLook = [['pin', 'teal'], ['globe', 'green']];
   .office__icon :global(svg) { width: 24px; height: 24px; }
   .office__label { margin: auto 0 var(--space-1); font: var(--fw-bold) var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; }
   .office__city { margin: 0; font-size: var(--fs-xl); color: inherit; line-height: 1.15; }
+
+  /* Homepage glass-card treatment (30 Nov 2026: consistent colours, no bright teal or green blocks, no hover lift). */
+  .benefit { --tint: 41,165,154; --tint-ink: #18625C; }
+  .benefit--green { --tint: 44,175,129; --tint-ink: #17694C; }
+  .benefit--slate { --tint: 54,65,79; --tint-ink: #222B37; }
+  .benefit { background: linear-gradient(160deg, rgba(var(--tint), .22) 0%, rgba(255,255,255,.95) 72%) !important; color: var(--qw-slate-900) !important; border: 1px solid rgba(255,255,255,.85) !important;
+    box-shadow: 0 24px 50px -20px rgba(17,74,69,.45), 0 2px 6px rgba(34,43,55,.06), inset 0 1px 0 #fff; transform: none !important; }
+  .benefit:hover { box-shadow: 0 32px 60px -20px rgba(17,74,69,.55), inset 0 1px 0 #fff; }
+  .benefit__icon { background: rgba(var(--tint), .16) !important; color: var(--tint-ink) !important; border: 1px solid rgba(255,255,255,.6); transform: none !important; }
+  .benefit__num { display: none; }
+
+  /* Homepage glass-card treatment (30 Nov 2026: consistent colours, no bright teal or green blocks, no hover lift). */
+  .lv { --tint: 41,165,154; --tint-ink: #18625C; }
+  .lv--green { --tint: 44,175,129; --tint-ink: #17694C; }
+  .lv--slate { --tint: 54,65,79; --tint-ink: #222B37; }
+  .lv { background: linear-gradient(160deg, rgba(var(--tint), .22) 0%, rgba(255,255,255,.95) 72%) !important; color: var(--qw-slate-900) !important; border: 1px solid rgba(255,255,255,.85) !important;
+    box-shadow: 0 24px 50px -20px rgba(17,74,69,.45), 0 2px 6px rgba(34,43,55,.06), inset 0 1px 0 #fff; transform: none !important; }
+  .lv:hover { box-shadow: 0 32px 60px -20px rgba(17,74,69,.55), inset 0 1px 0 #fff; }
+  .lv__icon { background: rgba(var(--tint), .16) !important; color: var(--tint-ink) !important; border: 1px solid rgba(255,255,255,.6); transform: none !important; }
+
+  /* Homepage glass-card treatment (30 Nov 2026: consistent colours, no bright teal or green blocks, no hover lift). */
+  .office { --tint: 41,165,154; --tint-ink: #18625C; }
+  .office--green { --tint: 44,175,129; --tint-ink: #17694C; }
+  .office--slate { --tint: 54,65,79; --tint-ink: #222B37; }
+  .office { background: linear-gradient(160deg, rgba(var(--tint), .22) 0%, rgba(255,255,255,.95) 72%) !important; color: var(--qw-slate-900) !important; border: 1px solid rgba(255,255,255,.85) !important;
+    box-shadow: 0 24px 50px -20px rgba(17,74,69,.45), 0 2px 6px rgba(34,43,55,.06), inset 0 1px 0 #fff; transform: none !important; }
+  .office:hover { box-shadow: 0 32px 60px -20px rgba(17,74,69,.55), inset 0 1px 0 #fff; }
+  .office__icon { background: rgba(var(--tint), .16) !important; color: var(--tint-ink) !important; border: 1px solid rgba(255,255,255,.6); transform: none !important; }
 </style>
 <script>
   // Prototype state switch: show only the panel whose data-state matches the chosen radio. In release builds

@@ -142,4 +142,14 @@ const officeTones = ['green', 'mint'];
   .next__icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 12px; background: var(--qw-mint-50); color: var(--qw-teal-700); flex: none; }
   .next__icon :global(svg) { width: 18px; height: 18px; }
   .next__note { font-size: var(--fs-xs); color: var(--color-muted); }
+
+  /* Homepage glass-card treatment (30 Nov 2026: consistent colours, no bright teal or green blocks, no hover lift). */
+  .way { --tint: 41,165,154; --tint-ink: #18625C; }
+  .way--green { --tint: 44,175,129; --tint-ink: #17694C; }
+  .way--slate { --tint: 54,65,79; --tint-ink: #222B37; }
+  .way { background: linear-gradient(160deg, rgba(var(--tint), .22) 0%, rgba(255,255,255,.95) 72%) !important; color: var(--qw-slate-900) !important; border: 1px solid rgba(255,255,255,.85) !important;
+    box-shadow: 0 24px 50px -20px rgba(17,74,69,.45), 0 2px 6px rgba(34,43,55,.06), inset 0 1px 0 #fff; transform: none !important; }
+  .way:hover { box-shadow: 0 32px 60px -20px rgba(17,74,69,.55), inset 0 1px 0 #fff; }
+  .way__icon { background: rgba(var(--tint), .16) !important; color: var(--tint-ink) !important; border: 1px solid rgba(255,255,255,.6); transform: none !important; }
+  .way a { color: var(--qw-slate-900); }
 </style>
