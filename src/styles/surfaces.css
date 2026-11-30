@@ -174,5 +174,5 @@ main { overflow-x: clip; }
 .photo-scene h1, .photo-scene h2 { color: #fff; }
 .photo-scene .lede, .photo-scene p { color: rgba(255,255,255,.86); }
 /* A lone button in an equal-width row keeps its natural width (min. 16rem) instead of stretching across. */
-.btn-row.btn-row--equal > :only-child, .btn-row--single.btn-row--equal > .btn { flex: 0 1 auto; min-width: 16rem; }
-@media (max-width: 559px) { .btn-row.btn-row--equal > :only-child, .btn-row--single.btn-row--equal > .btn { flex-basis: 100%; min-width: 0; } }
+.btn-row.btn-row--equal > :only-child, .btn-row--single.btn-row--equal > .btn { flex: 0 1 auto; width: auto; min-width: 16rem; }
+@media (max-width: 559px) { .btn-row.btn-row--equal > :only-child, .btn-row--single.btn-row--equal > .btn { flex-basis: 100%; width: 100%; min-width: 0; } }

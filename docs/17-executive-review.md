@@ -95,3 +95,18 @@ Each photo slot on the site is a separate entry in `src/data/peopleImagery.ts`, 
 - modern offices, natural light, no young developers or students.
 
 Save each image under the same id (`public/people/<id>-800.webp` / `-1600.webp`). Then change `licence` and `sourceUrl` to record that the image is AI-generated. Testimonial portraits (`t-1`…`t-4`) stay labelled as placeholders until real client photos are approved.
+
+## 7. Comments of 27 and 30 Nov 2026 and the project lead's brief of 30 Nov, applied 30 Nov 2026
+
+| Comment / request | Change |
+|---|---|
+| Homepage closing band: "make this similar to the hero section, less prominent with the teal" (Janique, 30 Nov); QualityWatcher page header and footer band: "teal gradient being super prominent" (27 Nov); project lead: the exact hero gradient on every page | One shared treatment, `.photo-scene` in `src/styles/surfaces.css`: full-bleed photo, a subtle dark gradient behind the copy and a faint teal tint from the left edge that stops where the text column starts. Used by every PageHero with a photo or a teal/green tone, every CtaBand, and the case-study hero. White text, white primary and outline secondary buttons, as on the homepage hero. |
+| "Top part is still a bit hard to read" (27 Nov) and "fix the switcher on the hero" (project lead) | Hero service switcher redesigned: numbered tabs (01-03) across the full width of a near-solid dark card, each with a progress line that fills while the card auto-advances (`.is-ticking` from `src/lib/motion.ts`). |
+| JMMB and Wisynco logos hard to see (30 Nov); "use the actual full-colour logos" (project lead) | Full-colour logos from jmmb.com and wisynco.com; the grey filter is removed from every logo. Sagicor, IEHP and Legacy.com now use the logos published on the live About page (IEHP in colour; the Sagicor and Legacy.com files there are grey, so full-colour files are still wanted). |
+| Legacy.com needs more padding (27 Nov) | Superseded: it is now a logo, not a name bubble; small name bubbles also got more inner padding. |
+| "Improve Software Quality" should match the height of the other menu headings (30 Nov) | In wide mega panels every group heading reserves two lines with its text on the bottom line, so the rules under the headings line up. |
+| Clicking a top-level menu item should open its overview; hovering opens the panel (project lead) | Each top-level label is now a link to its overview page; hovering the item (or using the chevron button beside it, for keyboard and touch) opens the mega panel. |
+| AI photo set (project lead) | All 69 people-photo slots use the supplied set (see doc 18). |
+| Fill out every page (project lead) | The 11 summary service records, Careers, Engagement models, the legal pages, About (team, data protection, communities) and the case-study bullet lists are filled from the live site; see the commit history for details. PRISM's dimension list, scoring method, sample report and whitepaper, and the leadership profiles, are still not published anywhere, so they stay as review-only decision placeholders. |
+
+Comment threads on the review artifact are not activated for Claude, so they remain open until a reviewer resolves them.

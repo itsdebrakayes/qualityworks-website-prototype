@@ -46,6 +46,10 @@ import { industryBySlug } from '../../data/industries';
 import { serviceBySlug } from '../../data/services';
 import { productBySlug } from '../../data/products';
 import type { CaseStudy } from '../../data/types';
+// Bullet lists recovered from the live case-study pages (30 Nov 2026). The WordPress snapshot flattened each
+// <ul> into one run-on paragraph; this file keeps the original <li> texts (keyed by WordPress slug, which equals
+// the public slug except for renamed records, whose lists are empty) so the story can show them as lists again.
+import csLists from '../../data/migrated/case-studies.lists.json';
 export function getStaticPaths() { return caseStudies.map((c) => ({ params: { slug: c.slug }, props: { cs: c } })); }
 const { cs } = Astro.props as { cs: CaseStudy };
 // Lookups for the facts list and the aside button. `relatedSolution` may name a service OR a product.
@@ -59,6 +63,16 @@ const sections = [
   // Section heading says “The client”: QualityWorks calls the organisations it works for clients (review round 2).
   ['The client', cs.customer], ['The challenge', cs.challenge], ['Our solution', cs.approach], ['The result', cs.outcome],
 ].filter(([, v]) => v && v.length > 20) as [string, string][];
+// Split a flattened story paragraph back into intro + bullet items + closing text, using the live page's
+// <li> texts in order. Fewer than two matches: the paragraph is shown as before.
+const norm = (t: string) => t.replace(/[\u200b]/g, '').replace(/\s+/g, ' ').trim();
+const liveItems: string[] = ((csLists as Record<string, string[]>)[cs.slug] ?? []).map((x) => norm(x).replace(/\.$/, ''));
+function storyParts(text: string): { intro: string; items: string[]; tail: string } {
+  const t = norm(text); const found: string[] = []; let pos = 0; let introEnd = -1;
+  for (const it of liveItems) { const i = t.indexOf(it, pos); if (i >= 0) { if (introEnd < 0) introEnd = i; found.push(it); pos = i + it.length; } }
+  if (found.length < 2) return { intro: text, items: [], tail: '' };
+  return { intro: t.slice(0, introEnd).trim(), items: found, tail: t.slice(pos).replace(/^[.\s]+/, '').trim() };
+}
 // Meta description: use the summary as-is when it fits search-result length (≤160 chars); otherwise cut at a word boundary.
 const rawDescription = cs.summary || cs.challenge;
 const description = rawDescription.length <= 160 ? rawDescription : rawDescription.slice(0, 155).replace(/\s+\S*$/, '') + '…';
@@ -67,13 +81,15 @@ const description = rawDescription.length <= 160 ? rawDescription : rawDescripti
   {/* Custom dark hero: breadcrumbs, h1, summary, key facts and the optional case-study image. The image uses
       the same treatment as the people-focused PageHero headers (docs/15): a plain edge-to-edge picture above the
       copy below 1024px; from 1024px it fills the right half of the band and blends into slate. No boxed card. */}
-  <section class:list={['cs-hero', 'surface-dark', { 'cs-hero--photo': !!cs.image }]}>
+  <section class:list={['cs-hero', 'photo-scene', 'surface-dark', { 'cs-hero--photo': !!cs.image }]}>
     {cs.image && (
       <div class="cs-hero__media">
         <img src={cs.image} alt={cs.altText} width="720" height="480" loading="eager" fetchpriority="high" decoding="async" />
         <div class="cs-hero__blend" aria-hidden="true"></div>
       </div>
     )}
+    {/* Same dark + faint teal left gradient as every other page header (30 Nov 2026). */}
+    <span class="photo-scene__overlay" aria-hidden="true"></span>
     <div class="container cs-hero__grid">
       <div class="cs-hero__copy">
         <Breadcrumbs items={crumbs} />
@@ -117,7 +133,10 @@ const description = rawDescription.length <= 160 ? rawDescription : rawDescripti
         {solution && <Button href={solution.path} label={`About ${solution.name}`} variant="secondary" size="sm" />}
       </aside>
       <div class="cs-story">
-        {sections.map(([h, v]) => (<><h2>{h}</h2><p>{v}</p></>))}
+        {sections.map(([h, v]) => { const sp = storyParts(v); return (<><h2>{h}</h2>
+          {sp.intro && <p>{sp.intro}</p>}
+          {sp.items.length > 0 && <ul class="cs-list">{sp.items.map((it) => <li>{it}</li>)}</ul>}
+          {sp.tail && <p>{sp.tail}</p>}</>); })}
       </div>
     </div>
   </section>
@@ -135,10 +154,9 @@ const description = rawDescription.length <= 160 ? rawDescription : rawDescripti
   <CtaBand title="Discuss a similar challenge with our team." primary={cs.cta} secondary={{ label: 'All case studies', href: '/case-studies/' }} />
 </BaseLayout>
 <style>
-  /* Hero: teal glow (logo teal var(--qw-teal-500) at 25%) from the top-right corner over ink-900. Image column from 1024px. */
-  /* Hero: solid slate-900 band (no gradient background; the brand gradient is reserved for one rule per page). */
-  .cs-hero { position: relative; overflow: hidden; padding-block: var(--space-10) var(--space-16); background: var(--qw-slate-900); }
-  .cs-hero__grid { position: relative; display: grid; gap: var(--space-10); align-items: center; }
+  /* Hero: the shared photo-scene base (#0C1C21) with the same faint teal left gradient as every page header; the case-study image fills the right 55% from 1024px. */
+  .cs-hero { position: relative; overflow: hidden; padding-block: var(--space-10) var(--space-16); background: #0C1C21; }
+  .cs-hero__grid { position: relative; z-index: 1; display: grid; gap: var(--space-10); align-items: center; }
   .cs-hero h1 { font-size: var(--fs-2xl); }
   /* Image, below 1024px: a plain edge-to-edge picture at the top of the band (no radius, no shadow). */
   .cs-hero--photo { padding-top: 0; }
@@ -152,8 +170,7 @@ const description = rawDescription.length <= 160 ? rawDescription : rawDescripti
     .cs-hero__media { position: absolute; top: 0; right: 0; bottom: 0; width: 55%; margin: 0; }
     .cs-hero__media img { height: 100%; aspect-ratio: auto; }
     .cs-hero__blend { display: block; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(90deg, var(--qw-slate-900) 0%, color-mix(in srgb, var(--qw-slate-900) 80%, transparent) 16%, color-mix(in srgb, var(--qw-slate-900) 35%, transparent) 38%, transparent 62%),
-        linear-gradient(0deg, color-mix(in srgb, var(--qw-slate-900) 55%, transparent) 0%, transparent 30%); }
+      background: linear-gradient(90deg, #0C1C21 0%, rgba(12,28,33,.8) 16%, rgba(12,28,33,.35) 38%, transparent 62%); }
     .cs-hero--photo .cs-hero__copy { max-width: min(36rem, 43vw); }
   }
   /* Facts list: mono uppercase labels in logo green, which is an accent meant for dark surfaces like this one. */
@@ -177,4 +194,6 @@ const description = rawDescription.length <= 160 ? rawDescription : rawDescripti
   .cs-story { max-width: 44rem; font-size: 1.0625rem; line-height: 1.75; }
   .cs-story h2 { font-size: var(--fs-xl); margin-top: var(--space-10); }
   .cs-story h2:first-child { margin-top: 0; }
+  .cs-list { margin: 0 0 var(--space-5); padding-left: 1.2rem; display: grid; gap: var(--space-2); }
+  .cs-list li::marker { color: var(--qw-teal-700); }
 </style>

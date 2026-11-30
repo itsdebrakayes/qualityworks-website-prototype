@@ -1,0 +1,77 @@
+{
+ "accelerating-confidence-qa-modernization-for-wisyncos-digital-ecosystem": [],
+ "address-quality-gaps": [
+  "Identified gaps within their requirements, accessibility, executive visibility, and conflicts within their QA environments",
+  "Created a robust DevOps strategy to be able to generate any environment quickly",
+  "Developed the core test automation and performance test suites to enable their test team to provide faster results",
+  "Recommended tools to provide searchability, reusability, change control, execution history, and traceability to requirements and defects"
+ ],
+ "ai-powered-test-case-generation-wssc": [
+  "Generate draft test cases directly from requirements for early QA engagement.",
+  "Map requirements to test types, including data-driven and negative test cases.",
+  "Export results easily to ALM and test management systems."
+ ],
+ "api-test-automation-for-european-delivery-company": [
+  "A new JSON schema assertor tool that integrates into the client’s existing testing tool.",
+  "A new JSON value assertor tool that integrates into the client’s existing testing tool"
+ ],
+ "building-a-roadmap-to-continuous-improvement": [
+  "Improving deployment frequency",
+  "Achieving faster time to market",
+  "Lowering the failure rate of new releases",
+  "Shortening lead time between fixes",
+  "Improving the meantime to recovery",
+  "Improving customer experience",
+  "Organizational Culture",
+  "Team Performance",
+  "Tools & Technology",
+  "Recommending training & strategy for a cultural shift",
+  "Defining a CI/CD process that includes pipelines of continuous integration, automated tests, automated​ ​deployment,​ ​and​ ​feedback​ ​loops",
+  "Organizational Transformation and Standardization Plan which focused on instilling a common process and toolset for identifying, prioritizing, executing, and delivering value across the organization."
+ ],
+ "financial-best-practices": [],
+ "how-automation-saved-big-bucks-and-drove-faster-app-releases": [],
+ "increasing-regression-test-coverage-by-15x": [],
+ "insurance-faster-to-market": [
+  "A detailed assessment of their organization’s test maturity (TMMi) with recommended tools and improvement roadmap",
+  "Created training material and process for the utilization of test case management, mobile app simulators, and banking-specific test tools",
+  "Revamped and maintained manual test suite to cover core areas of the product’s end-to-end integration points, making validation of acquiring and issuing credit card testing faster"
+ ],
+ "ipipelines-legacy-platform-modernization": [],
+ "jmmb-group-leverages-automation-best-practices": [
+  "Trained team on test case management best practices to reduce feedback cycle times",
+  "Created a data-driven automated framework to speed up testing efforts in modernizing their remittance platform and new online banking and investment system",
+  "Provided a hands-on 2-week training on using/running their automated scripts",
+  "Development of an executive report that updated automatically while testing was taking place",
+  "Faster turnaround time for regression testing going from 4 days to 45 minutes",
+  "Reduced workload by 30%",
+  "Release cycle time reduced by 25%"
+ ],
+ "leading-entertainment-platform-with-site-reliability-engineering": [],
+ "mobile-game-development-creating-legacy": [
+  "Modernized Diverse Characters",
+  "Avatar Customization",
+  "Enhanced Game UI",
+  "Interactive Mini-Games & Challenges",
+  "In-App Rewards and Achievements",
+  "Available on iOS, Android, Windows, and OSX."
+ ],
+ "performance-testing-for-presale-of-star-wars-the-last-jedi": [
+  "Replicate that same load at a reduced cost based on strategic load tests",
+  "Prepare proof of concept performance scripts",
+  "Understand how the system would perform and react under different kinds of pressure",
+  "Identify six major performance bottlenecks affecting critical applications and database servers."
+ ],
+ "social-enterprise-org": [],
+ "telecom-automation": [
+  "Researched, selected, and deployed an end-to-end and visual regression test framework, strategy, and roadmap to test the collection of reusable UI components",
+  "Built an automation test framework for APIs to enable performance and validation testing",
+  "Implemented difference testing to compare API responses between environments",
+  "Nearly 500 hours saved weekly by automating quality testing across several projects",
+  "216 defects found",
+  "2830+ tests created",
+  "Metrics standardized across services",
+  "Implementation of API Mock Server"
+ ],
+ "transforming-workforce-development-through-modern-technology": []
+}

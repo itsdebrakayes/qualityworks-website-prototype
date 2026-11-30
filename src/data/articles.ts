@@ -73,12 +73,26 @@ const WHITEPAPERS: Record<string, { cover: string }> = {
   'more-qa-not-less-closing-the-verification-gap-in-ai-accelerated-software-delivery': { cover: '/media/more-qa-not-less-whitepaper-cover.webp' },
 };
 
+/**
+ * Several WordPress bodies open with the post title again as an <h2> (shown twice under the page <h1>).
+ * Drop that first heading when most of its words are the title's words (30 Nov 2026 page review).
+ */
+const words = (t: string) => t.toLowerCase().replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+function dropTitleHeading(html: string, title: string): string {
+  const m = html.match(/^\s*(?:<div>\s*)?(?:<p>[^<]{0,40}<\/p>\s*)?<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/);
+  if (!m) return html;
+  const hw = words(m[2]); const tw = new Set(words(title));
+  if (hw.length === 0 || hw.filter((w) => tw.has(w)).length / hw.length < 0.7) return html;
+  const start = html.indexOf(m[0]) + m[0].length - (m[0].length - m[0].indexOf('<h' + m[1]));
+  return html.slice(0, start) + html.slice(html.indexOf(m[0]) + m[0].length);
+}
+
 /** WordPress posts (migrated snapshot) + clearly labelled fixtures for content types with no live data. */
 const migrated: Article[] = (raw as any[]).map((p) => ({
   ...p,
   title: normalizeText(applyCorrections(`article:${p.slug}`, 'title', p.title)),
   excerpt: normalizeText(applyCorrections(`article:${p.slug}`, 'excerpt', p.excerpt)),
-  bodyHtml: normalizeLinks(normalizeHeadings(normalizeHtml(applyCorrections(`article:${p.slug}`, 'bodyHtml', p.bodyHtml))), builtPath),
+  bodyHtml: dropTitleHeading(normalizeLinks(normalizeHeadings(normalizeHtml(applyCorrections(`article:${p.slug}`, 'bodyHtml', p.bodyHtml))), builtPath), normalizeText(applyCorrections(`article:${p.slug}`, 'title', p.title))),
   tags: applyCorrectionsList(`article:${p.slug}`, 'tags', p.tags),
   // News: WordPress category 'News', or a company-news slug prefix. Everything else is a blog post.
   // Whitepapers published as posts (WHITEPAPERS above) are typed 'whitepaper' so the resource hub files them correctly.

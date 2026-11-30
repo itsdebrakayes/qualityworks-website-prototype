@@ -12,7 +12,8 @@
  *   - case-study clients: official logos downloaded from each company's own website or the qualitywatcher.ai
  *     client strip (26 Nov 2026): Truist, Swagbucks, WSSC Water; full-colour JMMB and Wisynco logos from jmmb.com and
  *     wisynco.com (30 Nov 2026). Logos show in their real colours (no grey filter). Sagicor, IEHP and Legacy.com
- *     could not be fetched (bot protection / no logo file) and stay as name marks until the files are supplied.
+ *     logos are the versions published on the live About page (qualityworkscg.com/about-us/, 30 Nov 2026); their own
+ *     sites block downloads. The Sagicor and Legacy.com files there are grey: full-colour files still to be supplied.
  *   - `industry`: from the case-study record where one exists; otherwise the client's widely known sector.
  *     'Industry to confirm' where we could not confirm it.
  */
@@ -37,10 +38,10 @@ export const clients: ClientMark[] = [
   { name: 'A-MAN, Inc.', industry: 'Education', logo: '/clients/logo-aman.png', size: 1 },
   { name: 'WSSC Water', industry: 'Public sector & utilities', logo: '/clients/wssc-water.svg', size: 2 },
   { name: 'Truist (BB&T / SunTrust)', industry: 'Finance & banking', logo: '/clients/truist.svg', size: 2 },
-  { name: 'Sagicor', industry: 'Insurance', size: 1 },
+  { name: 'Sagicor', industry: 'Insurance', logo: '/clients/sagicor.png', size: 1 },
   { name: 'JMMB Group', industry: 'Finance & banking', logo: '/clients/jmmb-colour.png', size: 1 },
   { name: 'Wisynco', industry: 'Retail & distribution', logo: '/clients/wisynco-colour.png', size: 1 },
-  { name: 'IEHP', industry: 'Healthcare', size: 1 },
+  { name: 'IEHP', industry: 'Healthcare', logo: '/clients/iehp.png', size: 1 },
   { name: 'Swagbucks', industry: 'Technology', logo: '/clients/swagbucks.svg', size: 1 },
-  { name: 'Legacy.com', industry: 'Media & entertainment', size: 1 },
+  { name: 'Legacy.com', industry: 'Media & entertainment', logo: '/clients/legacy-com.png', size: 1 },
 ];
