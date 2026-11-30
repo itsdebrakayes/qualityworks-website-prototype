@@ -70,7 +70,7 @@ const headingId = `cta-band-${Math.random().toString(36).slice(2, 8)}`;
       <p class="eyebrow">{eyebrow}</p>
       <h2 id={headingId} class="display-sm">{title}</h2>
       {text && <p class="cta-band__text">{text}</p>}
-      <div class="btn-row btn-row--equal cta-band__ctas">
+      <div class:list={['btn-row', 'btn-row--equal', 'cta-band__ctas', { 'btn-row--single': !secondary }]}>
         <Button cta={{ ...primary, kind: 'primary' }} />
         {secondary && <Button cta={{ ...secondary, kind: 'secondary' }} />}
       </div>

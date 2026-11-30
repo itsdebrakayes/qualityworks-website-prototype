@@ -87,7 +87,7 @@ const scene = showImage || tone === 'teal' || tone === 'green';
       <slot />
       {!compact && <span class="brand-rule page-hero__rule" aria-hidden="true"></span>}
       {(primary || secondary) && (
-        <div class="btn-row btn-row--equal page-hero__ctas">
+        <div class:list={['btn-row', 'btn-row--equal', 'page-hero__ctas', { 'btn-row--single': !(primary && secondary) }]}>
           {primary && <Button cta={{ ...primary, kind: 'primary' }} />}
           {secondary && <Button cta={{ ...secondary, kind: secondary.kind ?? 'secondary' }} />}
         </div>

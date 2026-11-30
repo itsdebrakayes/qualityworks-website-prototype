@@ -5,6 +5,8 @@ summary: "Every people photo slot on the site: file name, page, position, shape 
 
 # Image shot list — people photography (26 Nov 2026)
 
+> **Status 30 Nov 2026: all 69 slots filled.** The project lead supplied the AI-generated set (`qualityworks-photos.zip`, 67 files named by category and number, e.g. `page-header-01.jpg`). They were matched to the slots below in table order within each category (page headers 1–46, closing bands 1–10, service cards 1–3, testimonial portraits 1–4, "What to know" 1–3, QualityWatcher 1) and installed under each slot's file name. One extra supplied photo (`ai-boardroom-leader`) is the Maturity Assessments header, so slot 39 (`px-5668858`) is a spare.
+
 **69 photo slots** are used on the site today. Each file name is used in exactly one place (the four testimonial portraits are the same carousel on Home and About; industry headers also appear as their card on the Industries overview). Two are already done (your supplied images), so **67 remain**.
 
 **How to hand them over:** name each file exactly as the **File** column (any of .png / .jpg / .webp, any size at or above the minimum). I convert, resize (800 and 1600 px) and drop them in; no layout changes needed.
