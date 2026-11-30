@@ -69,14 +69,17 @@ const guide = [
 <BaseLayout seo={{ title: 'Solutions: Software Testing, Development & AI Services | QualityWorks', description: 'QualityWorks solutions: test automation, full-stack and non-functional testing, custom software development, technology advisory and AI & agentic business solutions.' }} breadcrumbs={crumbs}>
   <PageHero image={peopleImage('exec-review')} eyebrow="Solutions" title="Services for quality, delivery and AI" lede="Three practices, one standard. Whether you need to improve software quality, build or modernize a product, or deploy AI responsibly, start with the problem you are trying to solve." breadcrumbs={crumbs} primary={ctas.contact} />
 
-  {/* Pathway jump tiles: three bright colour blocks linking to the in-page group anchors. */}
+  {/* Pathway jump cards: the homepage's frosted-glass pathway cards (Janique, 30 Nov 2026: "must look the same as
+      the cards on the home page"): tinted glass, colour bar, icon, label, title, one line and a jump link. */}
   <nav class="pw-jump" aria-label="Solution pathways">
     <div class="container pw-jump__grid" data-reveal-stagger>
       {groups.map((g, i) => (
-        <a class:list={['pw-jump__tile', ['surface-teal', 'surface-green', 'pw-jump__tile--slate'][i]]} href={`#${pathways[i]?.id}`} data-reveal="up">
-          <span class="pw-jump__n mono">{pathways[i]?.index}</span>
-          <span class="pw-jump__label">{g.heading}</span>
-          <span class="pw-jump__go" aria-hidden="true"><Icon name="arrow" /></span>
+        <a class:list={['pw-card', `pw-card--${['teal', 'green', 'slate'][i]}`]} href={`#${pathways[i]?.id}`} data-reveal="up" data-tilt="5">
+          <span class="pw-card__icon" aria-hidden="true"><Icon name={['shield', 'devices', 'agent'][i]} /></span>
+          <span class="pw-card__label">{pathways[i]?.index} · {pathways[i]?.label}</span>
+          <span class="pw-card__title">{g.heading}</span>
+          <span class="pw-card__text">{pathways[i]?.text}</span>
+          <span class="pw-card__cta">See these services<Icon name="arrow" /></span>
         </a>
       ))}
     </div>
@@ -133,18 +136,26 @@ const guide = [
 </BaseLayout>
 <style>
   /* Pathway jump tiles overlap the hero's bottom edge. */
-  .pw-jump { position: relative; z-index: 2; margin-top: calc(var(--space-10) * -1); }
+  .pw-jump { position: relative; z-index: 2; margin-top: calc(var(--space-12) * -1); }
   .pw-jump__grid { display: grid; gap: var(--space-4); }
-  @media (min-width: 768px) { .pw-jump__grid { grid-template-columns: repeat(3, 1fr); } }
-  .pw-jump__tile { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: var(--space-3); min-height: 9rem; padding: var(--space-6); border-radius: 24px; text-decoration: none !important; box-shadow: 0 24px 48px -30px rgba(34,43,55,.6); transition: transform .3s ease; }
-  .pw-jump__tile:hover { transform: translateY(-6px); }
-  .pw-jump__tile--slate { background: var(--qw-slate-900); color: #fff; }
-  .pw-jump__n { font-size: var(--fs-xs); letter-spacing: .1em; grid-column: 1; }
-  .pw-jump__label { grid-column: 1; font: var(--fw-black) var(--fs-lg)/1.15 var(--font-display); letter-spacing: -0.01em; align-self: end; }
-  .pw-jump__go { grid-column: 2; grid-row: 1 / 3; align-self: end; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--qw-slate-900); color: #fff; transition: transform .3s; }
-  .pw-jump__tile--slate .pw-jump__go { background: var(--qw-green-500); color: var(--qw-slate-900); }
-  .pw-jump__tile:hover .pw-jump__go { transform: translateX(4px); }
-  .pw-jump__go :global(svg) { width: 20px; height: 20px; }
+  @media (min-width: 768px) { .pw-jump__grid { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
+  /* Same recipe as .pathway on the homepage (src/pages/index.astro): keep the two in sync. */
+  .pw-card { --tint: 41,165,154; --tint-ink: #18625C; position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6); border-radius: 22px; overflow: hidden; color: var(--qw-slate-900); text-decoration: none !important;
+    background: linear-gradient(160deg, rgba(var(--tint), .22) 0%, rgba(255,255,255,.95) 72%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,.85); box-shadow: 0 24px 50px -20px rgba(17,74,69,.45), 0 2px 6px rgba(34,43,55,.06), inset 0 1px 0 #fff; transition: transform .3s ease, box-shadow .3s ease; }
+  .pw-card--green { --tint: 44,175,129; --tint-ink: #17694C; }
+  .pw-card--slate { --tint: 54,65,79; --tint-ink: #222B37; }
+  .pw-card::before { content: ""; display: block; width: 3.75rem; height: .4rem; border-radius: 999px; margin-bottom: var(--space-3); background: linear-gradient(90deg, rgb(var(--tint)), rgba(var(--tint), .3)); }
+  .pw-card:hover { transform: translateY(-6px); box-shadow: 0 32px 60px -20px rgba(17,74,69,.55), inset 0 1px 0 #fff; }
+  .pw-card:focus-visible { outline: 3px solid var(--qw-slate-900); outline-offset: 3px; }
+  .pw-card__icon { width: 3.1rem; height: 3.1rem; border-radius: .95rem; display: grid; place-items: center; background: rgba(var(--tint), .16); border: 1px solid rgba(255,255,255,.6); color: var(--tint-ink); margin-bottom: var(--space-2); }
+  .pw-card__icon :global(svg) { width: 22px; height: 22px; }
+  .pw-card__label { font: var(--fw-bold) var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--tint-ink); }
+  .pw-card__title { font: 800 var(--fs-lg)/1.2 var(--font-display); letter-spacing: -0.01em; }
+  .pw-card__text { font-size: var(--fs-sm); color: var(--qw-slate-800); }
+  .pw-card__cta { margin-top: auto; padding-top: var(--space-4); display: inline-flex; align-items: center; gap: .4em; font: var(--fw-bold) var(--fs-sm)/1 var(--font-display); color: var(--tint-ink); }
+  .pw-card__cta :global(svg) { width: 1em; height: 1em; transition: transform var(--dur-base) var(--ease-out); }
+  .pw-card:hover .pw-card__cta :global(svg) { transform: translateX(4px); }
   /* Quick guide */
   .guide-wrap { display: grid; gap: var(--space-8); }
   @media (min-width: 1024px) { .guide-wrap { grid-template-columns: 0.8fr 1.2fr; gap: var(--space-16); align-items: start; } }
