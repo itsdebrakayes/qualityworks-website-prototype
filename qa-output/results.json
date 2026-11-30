@@ -1,5 +1,5 @@
 {
- "runAt": "2026-11-30T18:58:44.158Z",
+ "runAt": "2026-11-30T19:26:43.170Z",
  "base": "http://localhost:4321",
  "routes": 97,
  "externalLinks": [
@@ -29,6 +29,7 @@
   "https://particularpresence.com/",
   "https://pmessentials.us/successful-projects-really-know/",
   "https://pnsqc.org/",
+  "https://policies.google.com/privacy?hl=en",
   "https://qualitywatcher.ai",
   "https://qualitywatcher.com/",
   "https://qualityworkscg.com/",
@@ -162,7 +163,7 @@
    "ac": "BR-13 External hand-off",
    "area": "External links",
    "expected": "Every external link opens in a new tab with rel=noopener",
-   "actual": "122 unique external URLs, all target=_blank rel=noopener",
+   "actual": "123 unique external URLs, all target=_blank rel=noopener",
    "status": "Pass",
    "evidence": "",
    "issue": ""

@@ -1,5 +1,5 @@
 ---
-import { RELEASE, REVIEW } from '../../lib/release';
+import { RELEASE, REVIEW, rn } from '../../lib/release';
 /**
  * CAREERS (/careers/ — legacy URL). Vacancies are owned by BambooHR; applications are handed off
  * to BambooHR. No résumé collection on the corporate site.
@@ -9,18 +9,36 @@ import { RELEASE, REVIEW } from '../../lib/release';
  * Persona / CTA (docs/03-page-map-personas.md §2, "Careers" row): primary F (job applicant); no
  *   secondary. Core question: "Are there roles I fit and how do I apply?" Primary CTA: "Apply on BambooHR"
  *   (external). Required data: BambooHR job list. Journey F in docs/03 §3 walks through this page.
- * What, top to bottom: hero (button jumps to #open-roles); three benefits; "Open roles" with three state
- *   panels: live (empty state with a BambooHR link), jobs (fixture vacancies) and down (BambooHR unavailable).
+ * What, top to bottom (white and mint sections alternate):
+ *   1. hero (button jumps to #open-roles);
+ *   2. three benefits (white; live-page copy) beside a people photo;
+ *   3. "Life at QualityWorks" (mint): four of the company's core values, copy unchanged from the live
+ *      About page, plus the CEO's "One Team Approach" line (also live About copy) and a link to /about-us/;
+ *   4. "How we hire" (white): four ProcessSteps (apply on BambooHR, conversation, skills exercise and
+ *      interviews, offer). PROPOSED copy, generic on purpose: no timelines, no promises; needs HR approval;
+ *   5. "Open roles" (mint, id="open-roles") with three state panels: live (empty state with a BambooHR link),
+ *      jobs (fixture vacancies) and down (BambooHR unavailable);
+ *   6. "Where we work" (white): the two offices from src/data/site.ts (Los Angeles HQ, Kingston nearshore);
+ *      the intro line is PROPOSED copy built on the live "Work flexibly" benefit;
+ *   7. closing CtaBand: BambooHR careers site (external) + About QualityWorks. No photo (only the two
+ *      photos already on this page may be used here, and both are in use above).
  * Data: src/data/jobs.ts (`bambooHr` URLs and the observed snapshot: 0 roles on 2026-11-17; `fixtureJobs`;
- *   `isExpired`). `liveJobs` is empty and not used here. Benefits copy is inline (from the live page).
+ *   `isExpired`). `liveJobs` is empty and not used here. src/data/site.ts (`offices`, `site.externalPlatforms`).
+ *   src/data/team.ts (`leadership[0]`, the CEO, for the quote attribution). Benefits and values copy is inline
+ *   (from the live Careers and About pages).
  * SEO: inline title/description. Breadcrumbs Home > Company (/about-us/) > Careers produce BreadcrumbList
  *   JSON-LD via BaseLayout. No JobPosting JSON-LD, because no real roles are listed.
  * Review/release:
  *   - REVIEW builds: the state-switch fieldset, the fixture "jobs" panel and the simulated "down" panel are
- *     rendered; the radios toggle which panel is visible (script below).
+ *     rendered; the radios toggle which panel is visible (script below). The proposed-copy blocks (hiring
+ *     steps, "Where we work" intro) carry data-review-note via rn().
  *   - RELEASE builds: only the live empty state is rendered. No fixtures and no simulation reach the page.
  * Redesign: benefits as three bright colour tiles with icons beside a people photo; open roles on mint.
  * Gotchas:
+ *   - QA-27 (scripts/qa-checks.mjs) relies on `[data-state="live"] .empty`, `input[name="jobstate"]`,
+ *     `[data-state="jobs"] a` (exactly two apply links), `.job--expired .job__closed` and
+ *     `[data-state="down"] .alert`. The state script hides EVERY `[data-state]` element that does not match
+ *     the chosen radio, so never use a data-state attribute anywhere else on this page.
  *   - Production should fetch the public BambooHR list (bambooHr.listEndpoint) at build or request time
  *     and render real roles in the "live" panel. Never collect résumés on the corporate site.
  *   - Expiry is computed at BUILD time via isExpired(), so the "Closed" state reflects the build date.
@@ -38,6 +56,10 @@ import Alert from '../../components/Alert.astro';
 import FixtureLabel from '../../components/FixtureLabel.astro';
 import Icon from '../../components/Icon.astro';
 import { fixtureJobs, bambooHr, isExpired } from '../../data/jobs';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { leadership } from '../../data/team';
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Company', href: '/about-us/' }, { label: 'Careers' }];
 // Benefits as [heading, text] pairs, copied from the live Careers page.
 const benefits = [
@@ -50,6 +72,27 @@ const benefits = [
 const benefitLook = [['spark', 'teal'], ['devices', 'green'], ['compass', 'slate']];
 const teamPhoto = peopleImage('services-pair');
 const workModel = { remote: 'Remote', hybrid: 'Hybrid', 'on-site': 'On-site' };
+// Life at QualityWorks: four core values as [term, description, icon, tile tone]. Term and description are
+// copied unchanged from the live About page (the same list as pages/about-us/index.astro); icon and tone are
+// presentation only.
+const culture = [
+  ['Teamwork', 'We take a one-team approach to ensure the success of every project.', 'team', 'teal'],
+  ['Quality', 'We infuse quality into everything we do to deliver industry-leading solutions.', 'check', 'green'],
+  ['Innovation', 'We’re innovators who focus on creating the highest value for our clients.', 'spark', 'slate'],
+  ['Entrepreneurial spirit', 'We actively seek out change and opportunities for continuous improvement.', 'compass', 'white'],
+];
+// First leadership record = CEO (same assumption as the About page). The quoted line is live About copy.
+const ceo = leadership[0];
+// How we hire. PROPOSED copy (not on the live site; needs HR approval). Deliberately generic: no timelines,
+// no number of rounds, no promises about responses. Applying always happens on BambooHR.
+const hiring = [
+  { title: 'Apply on BambooHR', text: 'Find a role that fits on our BambooHR careers site and apply there. We don’t collect résumés on this website.' },
+  { title: 'Get to know each other', text: 'If your experience matches the role, we’ll be in touch to talk about the role, your background and what you’re looking for.' },
+  { title: 'Skills exercise and interviews', text: 'Depending on the role, you may complete a practical exercise and meet the people you would work with.' },
+  { title: 'Offer', text: 'If it’s a match on both sides, we’ll make you an offer and help you get started.' },
+];
+// Where we work: icon and tone per office, in the order of site.offices (presentation only).
+const officeLook = [['pin', 'teal'], ['globe', 'green']];
 ---
 <BaseLayout seo={{ title: 'Careers at QualityWorks | Join the Team', description: 'Join QualityWorks: flexible work, a culture that welcomes individuality, and room to shape your future. See open roles and apply through our BambooHR careers site.' }} breadcrumbs={crumbs}>
   <PageHero image={peopleImage('careers-colleagues')} ui="people" eyebrow="Careers" title="Join the dream team" lede="We’re always on the lookout for people who are ready to shake things up and make a meaningful impact. If that’s you, welcome." breadcrumbs={crumbs} primary={{ label: 'See open roles', href: '#open-roles' }} />
@@ -66,6 +109,42 @@ const workModel = { remote: 'Remote', hybrid: 'Hybrid', 'on-site': 'On-site' };
           </div>
         ))}</div>
         <img class="benefits__photo" data-reveal="scale" src={peopleSrc(teamPhoto)} srcset={peopleSrcset(teamPhoto)} sizes="(min-width: 1024px) 32vw, 100vw" alt={teamPhoto.alt} width="1600" height={Math.round(1600 / teamPhoto.ratio)} loading="lazy" decoding="async" style={`object-position:${teamPhoto.focus}`} />
+      </div>
+    </div>
+  </section>
+
+  {/* Life at QualityWorks: intro and the CEO's "One Team Approach" line on the left, four core-value tiles
+      (equal height, 2 x 2 from 640px) on the right from 1024px. All copy is live-site copy. */}
+  <section class="section surface-mint life-sec" aria-labelledby="life-title">
+    <div class="container life">
+      <div class="life__intro" data-reveal="up">
+        <p class="eyebrow">Life at QualityWorks</p>
+        <h2 id="life-title" class="display-sm">One team, <span class="mark">every project</span></h2>
+        <p class="lede">The values that guide our work with clients also shape how we work with each other.</p>
+        <figure class="life__quote">
+          <blockquote><p>“Our philosophy as a company is to always take a ‘One Team Approach.’”</p></blockquote>
+          <figcaption>{ceo.name}, {ceo.role}</figcaption>
+        </figure>
+        <a class="btn btn--secondary" href="/about-us/">More about QualityWorks</a>
+      </div>
+      <ul class="life__values" data-reveal-stagger>
+        {culture.map(([t, d, icon, tone]) => (
+          <li class:list={['lv', `lv--${tone}`]} data-reveal="up">
+            <span class="lv__icon" aria-hidden="true"><Icon name={icon} /></span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* How we hire: four generic steps (proposed copy, see frontmatter) in the shared ProcessSteps journey. */}
+  <section class="section surface-white" aria-labelledby="hire-title">
+    <div class="container">
+      <SectionHeading eyebrow="How we hire" title="From application to offer" lede="Every application starts on BambooHR. Here is what usually happens next." id="hire-title" />
+      <div class="steps-wrap" data-review-note={rn('Proposed copy: hiring steps are new and generic; HR to confirm before launch')}>
+        <ProcessSteps steps={hiring} />
       </div>
     </div>
   </section>
@@ -124,6 +203,27 @@ const workModel = { remote: 'Remote', hybrid: 'Hybrid', 'on-site': 'On-site' };
       </div>
     </div>
   </section>
+
+  {/* Where we work: the two offices from src/data/site.ts as equal-height colour cards beside a short intro. */}
+  <section class="section surface-white" aria-labelledby="where-title">
+    <div class="container where">
+      <div class="where__intro" data-review-note={rn('Proposed copy: intro line is new, based on the live “Work flexibly” benefit')}>
+        <SectionHeading eyebrow="Where we work" title="Two offices, flexible working" lede="Our team works from our offices in Los Angeles and Kingston, or from home. Each role’s location and work arrangement is listed on BambooHR." id="where-title" />
+      </div>
+      <ul class="offices" data-reveal-stagger>
+        {site.offices.map((o, i) => (
+          <li class:list={['office', `office--${officeLook[i]?.[1] ?? 'teal'}`]} data-reveal="up">
+            <span class="office__icon" aria-hidden="true"><Icon name={officeLook[i]?.[0] ?? 'pin'} /></span>
+            <p class="office__label">{o.label}</p>
+            <h3 class="office__city">{o.locality}</h3>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* Closing band: hand-off to the BambooHR careers site (external) and a route to the company story. */}
+  <CtaBand eyebrow="Join us" title="Ready to make an impact?" text="We’re always on the lookout for people who are ready to shake things up. See what’s open on our BambooHR careers site." primary={{ label: 'Visit BambooHR careers', href: site.externalPlatforms.bambooHr, external: true, kind: 'primary', handoffNote: 'Opens qualityworksconsulting.bamboohr.com, our careers site' }} secondary={{ label: 'About QualityWorks', href: '/about-us/', kind: 'secondary' }} />
 </BaseLayout>
 <style>
   /* Benefit tiles: teal, green and slate colour blocks with an icon and a large faint number. */
@@ -159,6 +259,37 @@ const workModel = { remote: 'Remote', hybrid: 'Hybrid', 'on-site': 'On-site' };
   .job__title { font-size: var(--fs-md); margin-bottom: var(--space-2); }
   .job__meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--fs-sm); color: var(--qw-muted); margin-bottom: var(--space-2); }
   .job__closed { display: flex; gap: var(--space-2); align-items: center; font-size: var(--fs-sm); color: var(--qw-muted); margin: 0; }
+  /* Life at QualityWorks: intro column + 2 x 2 value tiles (equal height via grid stretch). */
+  .life { display: grid; gap: var(--space-10); align-items: center; }
+  @media (min-width: 1024px) { .life { grid-template-columns: 0.9fr 1.1fr; gap: var(--space-16); } }
+  .life__intro .lede { margin-bottom: var(--space-6); }
+  .life__quote { margin: 0 0 var(--space-8); padding: var(--space-5) var(--space-6); border-left: 4px solid var(--qw-teal-500); background: var(--qw-white); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+  .life__quote blockquote { margin: 0; }
+  .life__quote blockquote p { margin: 0; font: var(--fw-bold) var(--fs-md)/1.45 var(--font-display); color: var(--qw-slate-900); }
+  .life__quote figcaption { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--qw-muted); }
+  .life__values { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); grid-auto-rows: 1fr; align-items: stretch; }
+  .lv { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border-radius: 22px; background: var(--lv-bg); color: var(--lv-fg); border: 1px solid var(--lv-border, transparent); min-height: 13rem; transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out); }
+  .lv:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -28px rgba(34,43,55,0.5); }
+  .lv--teal { --lv-bg: var(--qw-teal-500); --lv-fg: var(--qw-slate-900); --lvi-bg: var(--qw-slate-900); --lvi-fg: #fff; }
+  .lv--green { --lv-bg: var(--qw-green-500); --lv-fg: var(--qw-slate-900); --lvi-bg: #fff; --lvi-fg: var(--qw-slate-900); }
+  .lv--slate { --lv-bg: var(--qw-slate-900); --lv-fg: #fff; --lvi-bg: var(--qw-teal-500); --lvi-fg: var(--qw-slate-900); }
+  .lv--white { --lv-bg: #fff; --lv-fg: var(--qw-slate-900); --lv-border: var(--qw-line); --lvi-bg: var(--qw-mint-50); --lvi-fg: var(--qw-teal-700); }
+  .lv__icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 14px; background: var(--lvi-bg); color: var(--lvi-fg); margin-bottom: var(--space-4); }
+  .lv__icon :global(svg) { width: 22px; height: 22px; }
+  .lv h3 { font-size: var(--fs-lg); color: inherit; margin: auto 0 0; }
+  .lv p { margin: 0; color: inherit; }
+  /* Where we work: intro + two equal office cards. */
+  .where { display: grid; gap: var(--space-8); align-items: center; }
+  @media (min-width: 1024px) { .where { grid-template-columns: 1fr 1fr; gap: var(--space-16); } }
+  .where__intro :global(.section-heading) { margin-bottom: 0; }
+  .offices { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: stretch; }
+  .office { position: relative; display: flex; flex-direction: column; padding: var(--space-6); border-radius: 26px; min-height: 15rem; background: var(--o-bg); color: var(--qw-slate-900); overflow: hidden; }
+  .office--teal { --o-bg: var(--qw-teal-500); }
+  .office--green { --o-bg: var(--qw-green-500); }
+  .office__icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 15px; background: var(--qw-slate-900); color: #fff; }
+  .office__icon :global(svg) { width: 24px; height: 24px; }
+  .office__label { margin: auto 0 var(--space-1); font: var(--fw-bold) var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+  .office__city { margin: 0; font-size: var(--fs-xl); color: inherit; line-height: 1.15; }
 </style>
 <script>
   // Prototype state switch: show only the panel whose data-state matches the chosen radio. In release builds

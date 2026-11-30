@@ -1,33 +1,102 @@
 ---
+import { rn } from '../../lib/release';
 /**
  * ENGAGEMENT MODELS OVERVIEW — renders /engagement-models/.
  *
- * What: a short hub listing the three ways to work with QualityWorks (dedicated teams, staff augmentation,
- *   consulting and training) as ServiceCards that link to /engagement-models/{slug}/.
+ * What, top to bottom (white and mint sections alternate):
+ *   1. hero (photo, `ctas.contact`);
+ *   2. the three models (dedicated teams, staff augmentation, consulting and training) as ServiceCards that
+ *      link to /engagement-models/{slug}/, beside a team visual (mint);
+ *   3. "Compare the models" (white): one column per model, rows "Best when", "Who manages the work",
+ *      "Typical team" and "How it starts". Rows line up across the columns (CSS subgrid) and the columns
+ *      stack on phones;
+ *   4. "How an engagement starts" (mint): four ProcessSteps;
+ *   5. three FAQs (white) in FaqAccordion;
+ *   6. closing CtaBand.
  * Why: the docs/03 page map lists "Engagement models /engagement-models/" under Solutions >
  *   Build or Modernize a Digital Product; the detail pages need a parent for the breadcrumb trail
- *   (ServiceTemplate uses "Engagement models" as the parent crumb for these records).
+ *   (ServiceTemplate uses "Engagement models" as the parent crumb for these records). The page was thin
+ *   (hero, cards, CTA), so the comparison, process and FAQs help a buyer choose without leaving the page.
  * Persona / CTA: no dedicated row in docs/03-page-map-personas.md §2; it behaves like the
  *   "Solutions overview" row (primary A; secondary B, D; core question "Which service fits my problem?";
  *   primary CTA "Talk to an expert", here `ctas.contact` in the hero and the closing CtaBand).
- * Data: src/data/services.ts (records with kind 'engagement-model'), src/data/site.ts (`ctas.contact`).
+ * Data: src/data/services.ts (records with kind 'engagement-model': cards, and name/path for the comparison
+ *   headings), src/data/site.ts (`ctas.contact`). The comparison wording is inline and descriptive only (no
+ *   prices, rates or durations), derived from the three records' buyerProblem / heroLede / capabilities and
+ *   the live pages /engagement-models/{dedicated-teams,staff-augmentation,consulting-training}/. The live
+ *   staff-augmentation hourly rate is deliberately NOT used.
+ * PROPOSED COPY (not on the live site; needs approval): the comparison cells, the four "How an engagement
+ *   starts" steps and all three FAQ answers. They carry data-review-note / FaqItem provenance
+ *   ('proposed-copy', 'pending-approval') so review builds outline them.
  * SEO: title and description are inline in the BaseLayout call. Breadcrumbs Home > Solutions >
- *   Engagement models produce BreadcrumbList JSON-LD via BaseLayout. No other JSON-LD.
- * Review/release: no REVIEW/RELEASE logic on this page.
- * Gotchas: this list filters by `kind`, while engagement-models/[slug].astro builds routes by `path`
- *   prefix. A new model needs kind 'engagement-model' AND a /engagement-models/ path.
+ *   Engagement models produce BreadcrumbList JSON-LD via BaseLayout. No FAQPage JSON-LD: the FAQ answers are
+ *   proposed copy, so structured data is held back until they are approved (then add faqLd from lib/schema.ts).
+ * Review/release: only rn() review notes; nothing is removed in release builds.
+ * Gotchas:
+ *   - The cards filter by `kind`, while engagement-models/[slug].astro builds routes by `path` prefix. A new
+ *     model needs kind 'engagement-model' AND a /engagement-models/ path, plus a `compare` entry below
+ *     (a model without one is left out of the comparison rather than shown with empty cells).
+ *   - `compare` is keyed by slug; renaming a slug in services.ts silently drops that column.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import Icon from '../../components/Icon.astro';
 import { services } from '../../data/services';
 import { ctas } from '../../data/site';
+import type { FaqItem } from '../../data/types';
 import SignatureVisual from '../../components/solutions/SignatureVisual.astro';
 import { peopleImage } from '../../data/peopleImagery';
 // Selected by `kind` (not path) so the cards follow the content model; order follows services.ts.
 const models = services.filter((s) => s.kind === 'engagement-model');
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Solutions', href: '/services/' }, { label: 'Engagement models' }];
+
+// Comparison rows, in display order.
+const rows = ['Best when', 'Who manages the work', 'Typical team', 'How it starts'] as const;
+// PROPOSED copy (descriptive only; no prices or durations). One entry per model slug, cells in `rows` order.
+const compare: Record<string, string[]> = {
+  'dedicated-teams': [
+    'You need delivery capacity with management included.',
+    'QualityWorks. We handle team composition, onboarding and delivery management, aligned to your roadmap.',
+    'A cross-functional QualityWorks team that works as an extension of your organization.',
+    'A conversation about your roadmap and goals, then agreeing the team’s scope and make-up.',
+  ],
+  'staff-augmentation': [
+    'You have a plan and a team, but not enough specialist capacity.',
+    'You do. Our consultants join your team and work within your processes and priorities.',
+    'QA engineers, SDETs, developers, Scrum Masters or coaches, added as needed.',
+    'A conversation about the skills you need, then matching consultants to your team.',
+  ],
+  'consulting-training': [
+    'Your team needs new skills, not more people.',
+    'Your team keeps ownership. Our consultants assess, advise, coach and train alongside it.',
+    'Consultants and trainers in process architecture, agile coaching, test automation and test management.',
+    'An assessment of your current practices, then custom training, workshops or coaching.',
+  ],
+};
+// Icon and accent per column, in model order (presentation only).
+const compareLook = ['green', 'teal', 'slate'];
+const compared = models.filter((m) => compare[m.slug]);
+
+// PROPOSED copy (not on the live site; needs approval). Generic description of how any engagement begins.
+const startSteps = [
+  { title: 'Get in touch', text: 'Tell us about your product, your team and what you need, through our contact form or a call.' },
+  { title: 'Talk it through', text: 'We discuss your goals and current setup, and recommend the model that fits.' },
+  { title: 'Agree the scope', text: 'Together we agree the people, skills and ways of working for the engagement.' },
+  { title: 'Get started', text: 'Your team, specialists or trainers are onboarded into your tools and processes, and the work begins.' },
+];
+
+// FAQ answers are PROPOSED copy (not on the live site; needs approval), derived from the three records above.
+const proposed = { source: 'proposed-copy', approval: 'pending-approval', note: 'New FAQ for the engagement models overview; derived from services.ts records.' } as const;
+const faqs: FaqItem[] = [
+  { q: 'Which engagement model should we choose?', a: 'If you need delivery capacity with management included, start with a dedicated team. If you have a plan and a team but need more specialist capacity, choose staff augmentation. If your team needs new skills rather than more people, choose consulting and training. If you are not sure, talk to us and we will help you decide.', provenance: proposed },
+  { q: 'What is the difference between a dedicated team and staff augmentation?', a: 'With a dedicated team, QualityWorks puts the team together and manages its delivery against your roadmap. With staff augmentation, our consultants join your existing team and work under your management, within your processes.', provenance: proposed },
+  { q: 'Which roles can you provide?', a: 'Alongside QA engineers and SDETs, we provide developers, Scrum Masters and agile coaches. Our consulting and training covers process architecture, agile coaching, test automation, test management and agile practices.', provenance: proposed },
+];
 ---
 <BaseLayout seo={{ title: 'Engagement Models: Dedicated Teams, Staff Augmentation | QualityWorks', description: 'Work with QualityWorks through dedicated teams, staff augmentation or consulting and training — whichever fits your roadmap.' }} breadcrumbs={crumbs}>
   <PageHero tone="green" image={peopleImage('exec-office')} ui="people" eyebrow="Engagement models" title="Choose how we work together" lede="The same QualityWorks standards, delivered in the way that fits your team: a dedicated team, embedded specialists, or consulting and training." breadcrumbs={crumbs} primary={ctas.contact} />
@@ -42,17 +111,86 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Solutions', href: '/serv
     ))}</div>
     <div class="em__visual" data-reveal="scale"><SignatureVisual slug="dedicated-teams" pathway="build" /></div>
   </div></section>
+
+  {/* Comparison: one column per model; each column is a <dl> whose rows line up with the other columns
+      (subgrid). Row labels repeat in every column so a stacked column on a phone still reads on its own. */}
+  <section class="section surface-white" aria-labelledby="compare-title">
+    <div class="container">
+      <SectionHeading eyebrow="Side by side" title="Compare the models" lede="Who does what in each model, and how each one starts." id="compare-title" />
+      <div class="cmp" data-reveal-stagger data-review-note={rn('Proposed copy: comparison cells derived from services.ts and the live model pages')}>
+        {compared.map((m, i) => (
+          <article class:list={['cmp__col', `cmp__col--${compareLook[i % 3]}`]} data-reveal="up" aria-labelledby={`cmp-${m.slug}`}>
+            <header class="cmp__head">
+              <span class="cmp__icon" aria-hidden="true"><Icon name={m.icon} /></span>
+              <h3 id={`cmp-${m.slug}`}><a href={m.path}>{m.name}</a></h3>
+            </header>
+            <dl class="cmp__rows">
+              {rows.map((r, k) => (
+                <div class="cmp__row"><dt>{r}</dt><dd>{compare[m.slug][k]}</dd></div>
+              ))}
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* How an engagement starts: the shared ProcessSteps journey (proposed copy, see frontmatter). */}
+  <section class="section surface-mint" aria-labelledby="start-title">
+    <div class="container">
+      <SectionHeading eyebrow="Getting started" title="How an engagement starts" lede="Whichever model you choose, the first steps are the same." id="start-title" />
+      <div class="steps-wrap" data-review-note={rn('Proposed copy: engagement start steps are new')}>
+        <ProcessSteps steps={startSteps} />
+      </div>
+    </div>
+  </section>
+
+  {/* FAQs (proposed answers; FaqAccordion adds review notes from each item's provenance). */}
+  <section class="section surface-white" aria-labelledby="faq-title">
+    <div class="container container--narrow">
+      <SectionHeading eyebrow="FAQ" title="Questions about engagement models" id="faq-title" />
+      <FaqAccordion items={faqs} />
+    </div>
+  </section>
+
   {/* Closing conversion band: same global contact CTA as the hero. */}
   <CtaBand tone="green" title="Not sure which model fits?" primary={ctas.contact} />
 </BaseLayout>
 <style>
   .em__grid { display: grid; gap: var(--space-10); align-items: center; }
-  @media (min-width: 1024px) { .em__grid { grid-template-columns: 1.4fr 0.6fr; gap: var(--space-12); } }
+  /* All three model cards in one row of equal-height tiles (like the homepage service cards); the team visual is
+     dropped on desktop so no card is orphaned on a second row (30 Nov 2026). */
   .em__cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: stretch; }
+  @media (min-width: 1024px) { .em__cards { grid-template-columns: repeat(3, 1fr); } .em__visual { display: none; } }
   .em__card { position: relative; height: 100%; }
   .em__card > :global(*) { height: 100%; border-top: 6px solid var(--qw-green-500); }
   .em__card--1 > :global(*) { border-top-color: var(--qw-teal-500); }
   .em__card--2 > :global(*) { border-top-color: var(--qw-slate-900); }
   .em__card :global(.card), .em__card > :global(article) { transition: transform .3s; }
   .em__card:hover > :global(*) { transform: translateY(-4px); }
+
+  /* Comparison columns. Phones: stacked cards. From 900px: three columns whose header and rows share one
+     row grid (subgrid), so "Best when" etc. line up across columns and every column is the same height. */
+  .cmp { display: grid; gap: var(--space-5); }
+  .cmp__col { display: grid; background: var(--color-surface); border: 1px solid var(--color-border); border-top: 6px solid var(--c-accent); border-radius: var(--radius-lg); overflow: hidden; }
+  .cmp__col--green { --c-accent: var(--qw-green-500); --ci-bg: var(--qw-green-500); --ci-fg: var(--qw-slate-900); }
+  .cmp__col--teal { --c-accent: var(--qw-teal-500); --ci-bg: var(--qw-teal-500); --ci-fg: var(--qw-slate-900); }
+  .cmp__col--slate { --c-accent: var(--qw-slate-900); --ci-bg: var(--qw-slate-900); --ci-fg: #fff; }
+  .cmp__head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-6); background: var(--qw-mint-50); }
+  .cmp__icon { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 14px; background: var(--ci-bg); color: var(--ci-fg); }
+  .cmp__icon :global(svg) { width: 22px; height: 22px; }
+  .cmp__head h3 { margin: 0; font-size: var(--fs-lg); }
+  .cmp__head a { color: var(--color-heading); text-decoration: none; }
+  .cmp__head a:hover { color: var(--qw-teal-700); text-decoration: underline; }
+  .cmp__rows { display: grid; margin: 0; }
+  .cmp__row { padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+  .cmp__row dt { font: var(--fw-bold) var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-eyebrow); margin-bottom: var(--space-2); }
+  .cmp__row dd { margin: 0; color: var(--color-text); }
+  @media (min-width: 900px) {
+    .cmp { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--space-5); row-gap: 0; }
+    /* Spans are fixed for the four `rows` (header + 4 rows = 5); update them if a row is added. */
+    .cmp__col { grid-row: span 5; grid-template-rows: subgrid; }
+    .cmp__rows { grid-row: span 4; grid-template-rows: subgrid; }
+    .cmp__row { display: block; }
+  }
 </style>

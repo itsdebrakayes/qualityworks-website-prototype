@@ -67,7 +67,8 @@ const { steps } = Astro.props;
     .steps { grid-template-columns: repeat(var(--n), 1fr); gap: var(--space-5); }
     .steps::before, .steps::after { left: 29px; right: 29px; top: 27px; bottom: auto; width: auto; height: 4px; }
     .steps::after { right: auto; width: calc((100% - 58px) * var(--fill)); height: 4px; }
-    .steps__item { grid-template-columns: 1fr; gap: var(--space-5); }
+    /* auto 1fr rows: the node row never absorbs spare height, so nodes stay on one line and cards share a height. */
+    .steps__item { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: stretch; gap: var(--space-5); }
     .steps__card { min-height: 100%; }
   }
 </style>

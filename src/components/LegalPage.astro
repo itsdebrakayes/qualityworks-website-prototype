@@ -1,0 +1,153 @@
+---
+import { REVIEW, RELEASE } from '../lib/release';
+/**
+ * LegalPage: a complete long-form legal PAGE (not a fragment) for the privacy policy and the terms and
+ * conditions. Replaces the earlier LegalStub placeholder (30 Nov 2026: "every page filled out completely").
+ *
+ * What: compact mint PageHero (no photo), then a two-column reading layout: an "On this page" table of
+ * contents (sticky beside the text from 1024px, a card above the text on smaller screens) and a ~46rem
+ * reading column holding the legal text passed in the default slot. In review builds a note under the text
+ * says where the text came from and that counsel must review it.
+ *
+ * Why: the legal text is the company's own published text, migrated VERBATIM from the live site by the page
+ * that uses this component. This component only adds layout; it never changes, shortens or paraphrases the
+ * slot content.
+ *
+ * Props: `title` (page name), `path` (preserved URL path, also used for the live source link in the review
+ *   note) and `migrated` (date the text was copied, shown in the review note).
+ * Slots: default = the legal text as plain HTML (p, ul/li, h2–h4, a, strong). Every <h2> becomes an entry in
+ *   the table of contents: this component renders the slot to a string, gives each <h2> an id made from its
+ *   text (e.g. "Use of Data" becomes id="use-of-data") and lists them in document order.
+ *
+ * Used by: pages/privacy-policy/index.astro and pages/terms-conditions/index.astro.
+ *
+ * SEO: title "<title> | QualityWorks", description "<title> for qualityworkscg.com." and Home > <title>
+ *   breadcrumbs (BreadcrumbList JSON-LD via BaseLayout), unchanged from the stub.
+ *
+ * Accessibility: PageHero supplies the single <h1>; the legal headings start at <h2>. The contents list is a
+ *   <nav aria-label="On this page">; the link for the section in view gets aria-current="location" (small
+ *   script below; without JS every link still works). Headings get scroll-margin so they clear the sticky
+ *   header when jumped to.
+ *
+ * Review/release:
+ *   - REVIEW builds: a dashed review note under the text ("migrated verbatim ... must be reviewed by counsel
+ *     before launch"), carrying data-review-note.
+ *   - RELEASE builds: the note is not rendered, and the text carries data-release-blocker so the release check
+ *     stops until counsel has reviewed it.
+ *
+ * Gotchas:
+ * - Because this component wraps BaseLayout itself, a page using it must not wrap it in BaseLayout again.
+ * - The slot is injected with set:html, so its markup does not carry this component's scoped class: style
+ *   it through `.legal__body :global(...)` selectors.
+ * - Only plain <h2> tags (no attributes) are given ids and listed. Two headings with the same text get a
+ *   numeric suffix so ids stay unique.
+ * - External links inside the slot must carry target="_blank" rel="noopener" and the visually hidden
+ *   "(opens in a new tab)" text themselves (QA-03).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+interface Props {
+  /** Page title, e.g. "Privacy Policy". Used for the <title>, meta description, breadcrumb and h1. */
+  title: string;
+  /** Preserved URL path, e.g. "/privacy-policy/". Appended to the live domain for the review note's source link. */
+  path: string;
+  /** Date the text was copied from the live site, as shown in the review note (e.g. "30 Nov 2026"). */
+  migrated: string;
+}
+const { title, path, migrated } = Astro.props;
+// Same array feeds the visible trail (PageHero) and the BreadcrumbList JSON-LD (BaseLayout).
+const crumbs = [{ label: 'Home', href: '/' }, { label: title }];
+
+// Render the legal text, give each <h2> an id and collect the table of contents from those headings.
+const raw = await Astro.slots.render('default');
+const toc: { id: string; label: string }[] = [];
+const seen = new Map<string, number>();
+const slug = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&[a-z]+;|&#\d+;/gi, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const body = raw.replace(/<h2>([\s\S]*?)<\/h2>/g, (_m, inner: string) => {
+  const base = slug(inner) || 'section';
+  const n = (seen.get(base) ?? 0) + 1;
+  seen.set(base, n);
+  const id = n === 1 ? base : `${base}-${n}`;
+  toc.push({ id, label: inner });
+  return `<h2 id="${id}">${inner}</h2>`;
+});
+const liveUrl = `https://qualityworkscg.com${path}`;
+---
+<BaseLayout seo={{ title: `${title} | QualityWorks`, description: `${title} for qualityworkscg.com.` }} breadcrumbs={crumbs}>
+  <PageHero title={title} breadcrumbs={crumbs} tone="mint" compact />
+  <section class="section surface-white legal">
+    <div class="container legal__grid">
+      {/* Table of contents built from the h2 headings above. Sticky beside the text on desktop. */}
+      <nav class="legal__toc" aria-label="On this page">
+        <p class="legal__toc-title">On this page</p>
+        <ol>
+          {toc.map((t) => <li><a href={`#${t.id}`} data-toc-link={t.id} set:html={t.label} /></li>)}
+        </ol>
+      </nav>
+      <div class="legal__main">
+        {/* The verbatim legal text from the page's slot, with ids added to its h2 headings. */}
+        {/* RELEASE builds mark the page as a release blocker until counsel has reviewed the migrated text. */}
+        <article class="legal__body prose" set:html={body} data-release-blocker={RELEASE ? 'legal text migrated verbatim; counsel review required' : undefined} />
+        {/* Review-only provenance note: never rendered in release builds. */}
+        {REVIEW && (
+          <aside class="legal__note" aria-label="Review note" data-review-note="Legal text migrated verbatim; counsel review required before launch">
+            <p><strong>Review note:</strong> this text was migrated verbatim from <a href={liveUrl} target="_blank" rel="noopener">qualityworkscg.com{path}<span class="visually-hidden"> (opens in a new tab)</span></a> on {migrated}. It must be reviewed by counsel before launch.</p>
+          </aside>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  /* Two columns from 1024px: a narrow sticky contents list and a ~46rem reading column. */
+  .legal__grid { display: grid; gap: var(--space-8); }
+  .legal__main { min-width: 0; max-width: 46rem; }
+  @media (min-width: 1024px) {
+    .legal__grid { grid-template-columns: 15rem minmax(0, 46rem); gap: var(--space-16); justify-content: center; align-items: start; }
+    .legal__toc { position: sticky; top: 6.5rem; max-height: calc(100vh - 8rem); overflow-y: auto; }
+  }
+  /* Contents: a mint card on phones and tablets; a quiet list with a left rule on desktop. */
+  .legal__toc { background: var(--qw-mint-50); border: 1px solid var(--qw-line); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6); }
+  .legal__toc-title { font: var(--fw-bold) var(--fs-xs)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-eyebrow); margin: 0 0 var(--space-3); }
+  .legal__toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .legal__toc a { display: block; padding: 0.35rem 0 0.35rem var(--space-3); border-left: 2px solid transparent; font-size: var(--fs-sm); line-height: 1.4; color: var(--qw-slate-800); text-decoration: none; }
+  .legal__toc a:hover { color: var(--qw-teal-700); border-left-color: var(--qw-mint-200); }
+  .legal__toc a[aria-current="location"] { color: var(--qw-teal-800); border-left-color: var(--qw-teal-500); font-weight: var(--fw-semibold); }
+  @media (min-width: 1024px) {
+    .legal__toc { background: none; border: 0; border-radius: 0; padding: 0; }
+    .legal__toc ol { border-left: 1px solid var(--qw-line); }
+    .legal__toc a { margin-left: -1px; }
+  }
+  /* Reading column: the global .prose styles plus tighter heading rhythm and anchor offsets. */
+  .legal__body { font-size: 1.0625rem; }
+  .legal__body > :global(:first-child) { margin-top: 0; }
+  .legal__body :global(h2) { font-size: var(--fs-xl); margin-top: 2.2em; padding-top: var(--space-6); border-top: 1px solid var(--qw-line); scroll-margin-top: 6.5rem; }
+  .legal__body :global(h2:first-child) { border-top: 0; padding-top: 0; }
+  .legal__body :global(h3) { font-size: var(--fs-lg); margin-top: 1.8em; }
+  .legal__body :global(h4) { font-size: var(--fs-md); margin-top: 1.5em; }
+  .legal__body :global(h3 + h4) { margin-top: 0.8em; }
+  .legal__body :global(ul ul) { margin-top: 0.5em; }
+  .legal__body :global(.legal-effective) { display: inline-block; font: var(--fw-semibold) var(--fs-sm)/1.4 var(--font-display); color: var(--qw-teal-800); background: var(--qw-mint-50); border: 1px solid var(--qw-mint-200); border-radius: var(--radius-pill); padding: 0.3rem 0.9rem; }
+  /* Review note: dashed gold, the same review colour as other prototype-only notes. */
+  .legal__note { margin-top: var(--space-12); padding: var(--space-4) var(--space-5); border: 1px dashed #C99A2E; background: #FFFCF2; border-radius: var(--radius-md); font-size: var(--fs-sm); color: #5C3A00; }
+  .legal__note p { margin: 0; }
+  .legal__note a { color: inherit; }
+</style>
+<script>
+  // Marks the contents link for the section currently in view (aria-current="location"). Progressive
+  // enhancement only: without JS or IntersectionObserver the links still jump to each heading.
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]').forEach((a) => links.set(a.dataset.tocLink!, a));
+  const heads = [...document.querySelectorAll<HTMLElement>('.legal__body h2[id]')];
+  if (heads.length && 'IntersectionObserver' in window) {
+    const set = (id: string) => links.forEach((a, k) => (k === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    const io = new IntersectionObserver(() => {
+      // The current section is the last heading whose top has passed 40% of the viewport.
+      const line = window.innerHeight * 0.4;
+      let cur = heads[0].id;
+      for (const h of heads) if (h.getBoundingClientRect().top <= line) cur = h.id;
+      set(cur);
+    }, { rootMargin: '0px 0px -60% 0px', threshold: [0, 1] });
+    heads.forEach((h) => io.observe(h));
+  }
+</script>

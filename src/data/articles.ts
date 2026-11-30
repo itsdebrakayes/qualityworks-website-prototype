@@ -84,7 +84,9 @@ function dropTitleHeading(html: string, title: string): string {
   const hw = words(m[2]); const tw = new Set(words(title));
   if (hw.length === 0 || hw.filter((w) => tw.has(w)).length / hw.length < 0.7) return html;
   const start = html.indexOf(m[0]) + m[0].length - (m[0].length - m[0].indexOf('<h' + m[1]));
-  return html.slice(0, start) + html.slice(html.indexOf(m[0]) + m[0].length);
+  const rest = html.slice(0, start) + html.slice(html.indexOf(m[0]) + m[0].length);
+  // Keep a valid outline (QA-01): if no <h2> is left, promote every heading one level (h3 -> h2, and so on).
+  return /<h2[\s>]/.test(rest) ? rest : rest.replace(/<(\/?)h([3-6])(?=[\s>])/g, (_, slash, n) => `<${slash}h${Number(n) - 1}`);
 }
 
 /** WordPress posts (migrated snapshot) + clearly labelled fixtures for content types with no live data. */
