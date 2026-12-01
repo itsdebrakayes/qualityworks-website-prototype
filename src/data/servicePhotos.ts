@@ -16,3 +16,12 @@ export const servicePhotoBySlug: Record<string, string> = {
   'staff-augmentation': 'px-5439373', 'consulting-training': 'px-8761513', 'innovation-tourism': 'px-8761552',
   'ai-service': 'px-5439438', 'data-quality': 'px-5668796', 'ai-governance': 'px-7841452',
 };
+
+/**
+ * Overview-card photos (1 Dec 2026): a separate photo for each service's card on /services/, so the card no longer
+ * repeats the page's own header photo. Filled as the docs/20 photos arrive; services without an entry here still
+ * use their header photo on the card until theirs is supplied.
+ */
+export const serviceCardPhotoBySlug: Record<string, string> = {
+  'test-automation': 'card-test-automation',
+};

@@ -40,7 +40,7 @@ import { services, pathways } from '../../data/services';
 import { primaryNav } from '../../data/navigation';
 import { ctas } from '../../data/site';
 import SignatureVisual from '../../components/solutions/SignatureVisual.astro';
-import { servicePhotoBySlug } from '../../data/servicePhotos';
+import { servicePhotoBySlug, serviceCardPhotoBySlug } from '../../data/servicePhotos';
 // Per-group signature visual (by the group's lead service) and colour treatment.
 const groupLook = [
   { sig: 'test-automation', pw: 'quality', surface: 'surface-mint', badge: 'icon-badge' },
@@ -130,7 +130,7 @@ const guidePhoto = peopleImage('px-5668858');
             {pw?.id !== 'ai' && <div class="grp__sig" data-reveal="scale"><SignatureVisual slug={look.sig} pathway={look.pw} size="sm" /></div>}
           </div>
           <div>
-            <div class="grp__cards" data-reveal-stagger>{list.map((s) => <div class="grp__card" data-reveal="up"><ServiceCard service={s!} photo={servicePhotoBySlug[s!.slug] ? peopleImage(servicePhotoBySlug[s!.slug]) : undefined} /></div>)}</div>
+            <div class="grp__cards" data-reveal-stagger>{list.map((s) => <div class="grp__card" data-reveal="up"><ServiceCard service={s!} photo={(serviceCardPhotoBySlug[s!.slug] ?? servicePhotoBySlug[s!.slug]) ? peopleImage(serviceCardPhotoBySlug[s!.slug] ?? servicePhotoBySlug[s!.slug]) : undefined} /></div>)}</div>
             {i === 0 && (
               <div class="specialist">
                 <p class="specialist__title">Specialist testing pages</p>
