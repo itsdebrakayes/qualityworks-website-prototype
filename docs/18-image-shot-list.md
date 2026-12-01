@@ -5,6 +5,8 @@ summary: "Every people photo slot on the site: file name, page, position, shape 
 
 # Image shot list — people photography (26 Nov 2026)
 
+> **Status 1 Dec 2026:** every photo's crop point was reset from face detection so heads are not cut off in any frame shape. The 11 "What to know before you start" sections on pages filled out on 30 Nov (AI Test Squad, Maturity Assessments, the three engagement models, Innovation Tourism, AI Governance, Performance, Security, Accessibility and UX testing) still need AI photos; until then they show without a photo. Use file names `px-5439444`, `px-5439447`, `px-7841497`, `px-8761510`, `px-7841482`, `px-7841464`, `px-7841476`, `px-5439453`, `px-5439465`, `px-5439468`, `px-5439471` (3:2 landscape, person left of centre).
+>
 > **Status 30 Nov 2026: all 69 slots filled.** The project lead supplied the AI-generated set (`qualityworks-photos.zip`, 67 files named by category and number, e.g. `page-header-01.jpg`). They were matched to the slots below in table order within each category (page headers 1–46, closing bands 1–10, service cards 1–3, testimonial portraits 1–4, "What to know" 1–3, QualityWatcher 1) and installed under each slot's file name. One extra supplied photo (`ai-boardroom-leader`) is the Maturity Assessments header, so slot 39 (`px-5668858`) is a spare.
 
 **69 photo slots** are used on the site today. Each file name is used in exactly one place (the four testimonial portraits are the same carousel on Home and About; industry headers also appear as their card on the Industries overview). Two are already done (your supplied images), so **67 remain**.

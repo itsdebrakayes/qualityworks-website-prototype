@@ -127,24 +127,88 @@ export const industries: Industry[] = [
     seo: { title: 'AI and Software for Small Businesses | QualityWorks', description: 'Decide between a ready-made AI agent, custom software or advice first. Practical AI adoption for small and mid-size businesses.' },
     contentDepth: 'full', provenance: proposed('New audience page for Personas D and E. Needs QM-41 approval.'),
   },
-  // ── Live sectors kept as SUMMARY records: [slug, name, challenge text from the live page, service
-  // slugs, case-study slugs]. Each tuple becomes a record with no considerations, the challenge
-  // reused as hero lede, a generated SEO title/description (challenge cut at 120 characters) and
-  // contentDepth 'summary', which shows a migration notice on the page.
-  ...([
-    ['insurance', 'Insurance', 'Insurance institutions need to function with a very high level of accuracy while meeting customer needs consistently to keep clients’ confidence and trust.', ['maturity-assessments', 'full-stack-testing'], ['insurance-faster-to-market']],
-    ['logistics', 'Logistics', 'Logistics-driven businesses balance tight timelines and supply chain challenges, and need technology that meets complex needs and works consistently.', ['api-cloud-services-testing', 'test-automation'], ['api-test-automation-for-european-delivery-company']],
-    ['media-entertainment', 'Media & Entertainment', 'Demanding audiences expect top-tier digital experiences, especially at peak moments like blockbuster presales.', ['non-functional-testing', 'test-automation'], ['leading-entertainment-platform-with-site-reliability-engineering', 'telecom-automation', 'address-quality-gaps']],
-    ['retail', 'Retail', 'Ecommerce and distribution businesses need consultants who understand internal and external audiences and the quality challenges of the digital era.', ['test-automation', 'full-stack-testing'], ['accelerating-confidence-qa-modernization-for-wisyncos-digital-ecosystem']],
-    ['technology', 'Technology', 'Technology businesses exist in a world that changes constantly, and need consultants who bring solutions and respond quickly.', ['custom-software-development', 'test-automation'], ['how-automation-saved-big-bucks-and-drove-faster-app-releases', 'transforming-workforce-development-through-modern-technology']],
-  ] as const).map(([slug, name, challenge, caps, cs]): Industry => ({
-    slug, path: `/industries/${slug}/`, name, status: 'live',
-    heroTitle: `Making quality work for ${name.toLowerCase()}`, heroLede: challenge, buyerChallenge: challenge,
-    considerations: [], capabilities: [...caps], caseStudies: [...cs], primaryCta: contact,
-    personas: { primary: 'Enterprise CTO / VP Engineering', secondary: 'QA Director' },
-    seo: { title: `Software Quality for ${name} | QualityWorks`, description: `${challenge.slice(0, 120)} QualityWorks testing and delivery for ${name.toLowerCase()}.` },
-    contentDepth: 'summary', provenance: live(slug, 'Summary record — full copy to migrate. Live industry pages share one template with near-identical sections (audit C-05).'),
-  })),
+  // ── Live sectors filled from the live industry pages on 1 Dec 2026 (previously summary records). Considerations are
+  //    the three benefit tiles on each live page; hero lede = the live page's subtitle; challenge = its intro copy.
+  {
+    slug: 'insurance', path: '/industries/insurance/', name: 'Insurance', status: 'live',
+    heroTitle: 'Making quality work for insurance',
+    heroLede: 'Targeted insurance solutions: reliable, consistent digital experiences built on accurate policies, claims and compliance.',
+    buyerChallenge: 'Insurance institutions need to provide customers with reliable and consistent digital experiences. To operate, your institution needs to trust the accuracy of your policy documentation, claim processing and compliance with regulations, and every system must work with the highest level of accuracy to keep clients’ confidence and trust.',
+    considerations: [
+      { title: 'Save time and money with test automation', text: 'Strategic implementation of automation increases testing coverage and frees up staff to tackle additional critical tasks.' },
+      { title: 'Secure important data and client information', text: 'Secure operations and systems protect your organization and clients from unnecessary exposure to risk and the challenges of inaccurate data.' },
+      { title: 'Agile responses to changing needs', text: 'To provide the responsive service your clients expect, we can provide agile support or transformation support to upskill your team and allow them to reach their potential.' },
+    ],
+    capabilities: ['maturity-assessments', 'full-stack-testing'],
+    caseStudies: ['insurance-faster-to-market'],
+    primaryCta: contact, personas: { primary: 'Enterprise CTO / VP Engineering', secondary: 'QA Director' },
+    seo: { title: 'Software Quality for Insurance | QualityWorks', description: 'QA, test automation and data security for insurers: accurate policies, claims processing and regulatory compliance, with agile support for your teams.' },
+    contentDepth: 'full', provenance: live('insurance', 'Copy structured from the live page on 1 Dec 2026 (benefit tiles kept nearly verbatim; client testimonials on the live page not reused).'),
+  },
+  {
+    slug: 'logistics', path: '/industries/logistics/', name: 'Logistics', status: 'live',
+    heroTitle: 'Making quality work for logistics',
+    heroLede: 'Getting things done while keeping schedule and budget in focus.',
+    buyerChallenge: 'Logistics-driven businesses routinely balance tight timelines and supply chain challenges, and need technology that meets complex needs and works consistently. Operations must run smoothly to prevent service disruptions and delays, whether the work is a product launch, supply chain optimization, process improvement or data quality.',
+    considerations: [
+      { title: 'Achieve consistent results', text: 'Ensure clients experience positive outcomes consistently by creating a testing approach that eliminates critical errors and grows iteratively to address changing systems.' },
+      { title: 'Approach challenges with confidence', text: 'Deliver flawless digital user experiences and avoid frustration and complaints by creating a culture committed to quality and agile approaches.' },
+      { title: 'Release features faster', text: 'Eliminate process bottlenecks to provide the features that make your business work efficiently and smoothly.' },
+    ],
+    capabilities: ['api-cloud-services-testing', 'test-automation'],
+    caseStudies: ['api-test-automation-for-european-delivery-company'],
+    primaryCta: contact, personas: { primary: 'Enterprise CTO / VP Engineering', secondary: 'QA Director' },
+    seo: { title: 'Software Quality for Logistics | QualityWorks', description: 'Testing and automation for logistics: consistent systems, fewer service disruptions and faster releases, as delivered for DPD’s API test automation.' },
+    contentDepth: 'full', provenance: live('logistics', 'Copy structured from the live page on 1 Dec 2026 (benefit tiles kept nearly verbatim; client testimonials on the live page not reused).'),
+  },
+  {
+    slug: 'media-entertainment', path: '/industries/media-entertainment/', name: 'Media & Entertainment', status: 'live',
+    heroTitle: 'Making quality work for media and entertainment',
+    heroLede: 'Create streamlined and smooth experiences for your audience and customers.',
+    buyerChallenge: 'Audiences want viewing experiences that work intuitively across platforms, with consistent features and functions, and they expect top-tier digital experiences, especially at peak moments like blockbuster presales. Delivering them takes a team that knows how to use testing, automation and API integrations to build strong systems while saving time and money.',
+    considerations: [
+      { title: 'Provide quality streaming experiences', text: 'Deliver flawless digital user experiences and avoid frustration and complaints.' },
+      { title: 'Find critical bugs before your audience', text: 'Keep your audience engaged by finding and resolving critical bugs before they can impact customer experience.' },
+      { title: 'Better testing coverage with automation', text: 'By automating test cases, the speed and coverage of testing increase, freeing up staff to tackle more critical tasks.' },
+    ],
+    capabilities: ['non-functional-testing', 'test-automation'],
+    caseStudies: ['leading-entertainment-platform-with-site-reliability-engineering', 'telecom-automation', 'address-quality-gaps'],
+    primaryCta: contact, personas: { primary: 'Enterprise CTO / VP Engineering', secondary: 'QA Director' },
+    seo: { title: 'Software Quality for Media & Entertainment | QualityWorks', description: 'Performance, automation and reliability testing for media and entertainment platforms that must hold up for demanding audiences and peak moments.' },
+    contentDepth: 'full', provenance: live('media-entertainment', 'Copy structured from the live page on 1 Dec 2026 (benefit tiles kept nearly verbatim; client testimonials on the live page not reused).'),
+  },
+  {
+    slug: 'retail', path: '/industries/retail/', name: 'Retail', status: 'live',
+    heroTitle: 'Making quality work for retail',
+    heroLede: 'Diverse experts focused on innovative solutions to meet ecommerce goals, needs and timelines.',
+    buyerChallenge: 'To address the challenges and speed of the digital era, retail and ecommerce businesses need flexible, innovative technology consultants who understand both internal and external audiences, so processes work smoothly and data stays accurate and secure. Commit to quality: doing it right, every time.',
+    considerations: [
+      { title: 'Avoid costly critical errors', text: 'Critical errors can stop shoppers in their tracks. By committing to a culture of quality and effective testing practices, you can keep shoppers coming back to your ecommerce platforms.' },
+      { title: 'New features faster', text: 'Deliver the features your customers want and expect at a faster rate with support for your testing and digital transformation needs.' },
+      { title: 'Testing capacity and automation support', text: 'By automating testing processes, testing coverage and testing speed increase.' },
+    ],
+    capabilities: ['test-automation', 'full-stack-testing'],
+    caseStudies: ['accelerating-confidence-qa-modernization-for-wisyncos-digital-ecosystem'],
+    primaryCta: contact, personas: { primary: 'Enterprise CTO / VP Engineering', secondary: 'QA Director' },
+    seo: { title: 'Software Quality for Retail | QualityWorks', description: 'Ecommerce and retail QA: fewer critical errors at checkout, faster feature releases and automated testing capacity, as delivered for the Wisynco Group.' },
+    contentDepth: 'full', provenance: live('retail', 'Copy structured from the live page on 1 Dec 2026 (benefit tiles kept nearly verbatim; client testimonials on the live page not reused).'),
+  },
+  {
+    slug: 'technology', path: '/industries/technology/', name: 'Technology', status: 'live',
+    heroTitle: 'Making quality work for technology companies',
+    heroLede: 'Innovative, customized solutions that get things done while keeping schedule and budget a priority.',
+    buyerChallenge: 'Expectations for technology businesses keep rising with the complexity of what technology can do. Change is constant, so you need consultants who bring solutions, understand the importance of responsiveness and take time to learn your unique goals before customizing a roadmap or project plan.',
+    considerations: [
+      { title: 'Achieve consistent results', text: 'Ensure clients experience positive outcomes consistently by creating a testing approach that eliminates critical errors and grows iteratively to address changing systems.' },
+      { title: 'Approach challenges with confidence', text: 'Deliver flawless digital user experiences and avoid frustration and complaints by creating a culture committed to quality and agile approaches.' },
+      { title: 'Release features faster', text: 'Eliminate process bottlenecks and critical errors to provide the features that make your business work efficiently and smoothly.' },
+    ],
+    capabilities: ['custom-software-development', 'test-automation'],
+    caseStudies: ['how-automation-saved-big-bucks-and-drove-faster-app-releases', 'transforming-workforce-development-through-modern-technology'],
+    primaryCta: contact, personas: { primary: 'Enterprise CTO / VP Engineering', secondary: 'QA Director' },
+    seo: { title: 'Software Quality for Technology | QualityWorks', description: 'Testing, automation and custom development for technology companies that need responsive partners and faster, error-free releases.' },
+    contentDepth: 'full', provenance: live('technology', 'Copy structured from the live page on 1 Dec 2026 (benefit tiles kept nearly verbatim; client testimonials on the live page not reused).'),
+  },
 ];
 
 // Header photographs (visual revision, docs/15-visual-revision.md). Ids refer to src/data/peopleImagery.ts;

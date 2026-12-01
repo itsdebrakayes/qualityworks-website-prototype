@@ -111,6 +111,9 @@ const considerPhotoBySlug: Record<string, string> = {
 };
 const heroPhoto = peopleImage(servicePhotoBySlug[s.slug] ?? { quality: 'svc-testing', build: 'svc-build', ai: 'svc-agents' }[pw]);
 const considerPhoto = peopleImage(considerPhotoBySlug[s.slug] ?? 'exec-boardroom');
+// Only photos from the project lead's AI set are shown here (1 Dec 2026). Pages whose scene photo is still an old stock
+// image render the considerations full width, without a photo, until their AI photo is supplied (docs/18).
+const showConsiderPhoto = considerPhoto.licence === 'ai-generated-supplied';
 // Dark band (hero palette) for testing and AI pages, mint for build pages (30 Nov 2026: no bright teal/green blocks).
 const considerSurface = ({ quality: 'surface-dark band-dark', build: 'surface-mint', ai: 'surface-dark band-dark' } as const)[pw];
 // Capabilities layout: quality services get the interactive explorer; build/ai (and engagement models) a bento.
@@ -260,12 +263,12 @@ const capIcon = (t: string) => capIcons.find(([r]) => r.test(t))?.[1] ?? s.icon;
   {/* Buyer considerations: proposed copy (pending approval). People photo with overlay chips beside the
       considerations (Janique). Colour block varies by pathway. Optional. */}
   {s.considerations && s.considerations.length > 0 && (
-    <section class:list={['section', considerSurface, 'svc-consider', 'scene', 'scene--media-left']} aria-labelledby="consider-title" data-review-note={rn('Proposed buyer-specific copy (pending approval)')}>
+    <section class:list={['section', considerSurface, 'svc-consider', showConsiderPhoto ? ['scene', 'scene--media-left'] : 'svc-consider--plain']} aria-labelledby="consider-title" data-review-note={rn('Proposed buyer-specific copy (pending approval)')}>
       {/* Scene layout (surfaces.css): the photo fills the left half and fades into the section colour; the
           considerations are centred beside it so image and text line up in one frame. */}
-      <figure class="scene__media" data-reveal="fade">
+      {showConsiderPhoto && <figure class="scene__media" data-reveal="fade">
         <img src={peopleSrc(considerPhoto)} srcset={peopleSrcset(considerPhoto)} sizes="(min-width: 1024px) 50vw, 100vw" alt={considerPhoto.alt} width="1600" height={Math.round(1600 / considerPhoto.ratio)} loading="lazy" decoding="async" style={`object-position: ${considerPhoto.focus}`} />
-      </figure>
+      </figure>}
       <div class="container scene__grid">
         <div class="scene__copy">
           <SectionHeading eyebrow="Buyer considerations" title="What to know before you start" id="consider-title" />
@@ -381,6 +384,13 @@ const capIcon = (t: string) => capIcons.find(([r]) => r.test(t))?.[1] ?? s.icon;
   @keyframes chip-drift { 50% { translate: 0 -8px; } }
   @media (prefers-reduced-motion: reduce) { .svc-consider__chips .chip-ui { animation: none; } }
   .svc-consider__list { display: grid; gap: var(--space-4); }
+  /* No photo yet: heading and considerations side by side across the full container. */
+  @media (min-width: 1024px) {
+    .svc-consider--plain .scene__grid { display: block; }
+    .svc-consider--plain .scene__copy { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: var(--space-12); align-items: start; max-width: none; }
+    .svc-consider--plain .svc-consider__list { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+    .svc-consider--plain .svc-consider__cta { grid-column: 2; margin-top: 0; }
+  }
   .consider { display: grid; grid-template-columns: auto 1fr; gap: var(--space-5); padding: var(--space-6); border-radius: 20px; background: #fff; color: var(--qw-slate-900); box-shadow: 0 20px 40px -32px rgba(34,43,55,.6); transition: transform .3s; }
   .consider:hover { transform: translateX(6px); }
   .consider__n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--qw-slate-900); color: #fff; font-size: var(--fs-xs); }
