@@ -14,13 +14,16 @@
  */
 import Icon from './Icon.astro';
 import { testimonialPlaceholders as items } from '../data/testimonialPlaceholders';
+// Portrait set: 'home' uses t-1..t-4; 'about' uses t-5..t-8 so the two pages never show the same faces (1 Dec 2026).
+const { portraits = 'home' } = Astro.props as { portraits?: 'home' | 'about' };
+const photoFor = (id: string) => portraits === 'about' ? id.replace(/^t-(\d+)$/, (_, n) => `t-${Number(n) + 4}`) : id;
 import { peopleImage, peopleSrc, peopleSrcset } from '../data/peopleImagery';
 import { RELEASE } from '../lib/release';
 ---
 <div class="ts" data-ts role="region" aria-roledescription="carousel" aria-label="What our clients say">
   <div class="ts__slides" aria-live="off">
     {items.map((t, i) => {
-      const img = peopleImage(t.photo);
+      const img = peopleImage(photoFor(t.photo));
       return (
         <figure class:list={['ts__slide', { 'is-active': i === 0 }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`} data-release-blocker={RELEASE && t.placeholder ? 'placeholder-testimonial' : undefined}>
           <div class="ts__photo"><img src={peopleSrc(img)} srcset={peopleSrcset(img)} sizes="(min-width: 960px) 55vw, 100vw" alt={t.placeholder ? img.alt : `${t.name}, ${t.role}, ${t.org}`} width="1200" height="1500" loading="lazy" style={`object-position:${img.focus}`} /></div>

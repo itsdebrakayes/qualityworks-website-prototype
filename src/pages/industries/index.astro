@@ -36,6 +36,8 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Who We Help' }];
 const audiences = industries.filter((i) => i.status === 'proposed');
 const sectors = industries.filter((i) => i.status === 'live');
 // Number of case studies tagged with this industry slug (drives the "N case studies" label on each card).
+// Overview cards use their own photo (card-{slug}, docs/20, 1 Dec 2026) so they never repeat the industry page's header.
+const cardImage = (slug: string, fallback?: string) => { try { return peopleImage(`card-${slug}`); } catch { return fallback ? peopleImage(fallback) : undefined; } };
 const count = (slug: string) => caseStudies.filter((c) => c.industry === slug).length;
 ---
 <BaseLayout seo={{ title: 'Who We Help: Industries and Organizations | QualityWorks', description: 'QualityWorks works with banks, insurers, healthcare, logistics, media, retail, technology, social impact organizations, public agencies and growing businesses.' }} breadcrumbs={crumbs}>
@@ -46,7 +48,7 @@ const count = (slug: string) => caseStudies.filter((c) => c.industry === slug).l
       <SectionHeading eyebrow="Industries" title="By industry" id="sectors-title" />
       <ul class="ind-grid" data-reveal-stagger>
         {sectors.map((i) => (
-          <li data-reveal="up">{(() => { const im = i.heroImage ? peopleImage(i.heroImage) : undefined; return (<a class="ind ind--photo" href={i.path}>{im && <span class="ind__media"><img src={`/people/${im.id}-800.webp`} alt="" width="800" height={Math.round(800 / im.ratio)} loading="lazy" decoding="async" style={`object-position: ${im.focus}`} /></span>}<span class="ind__inner"><span class="ind__name">{i.name}</span><span class="ind__text">{i.heroLede}</span><span class="ind__meta">{count(i.slug)} case {count(i.slug) === 1 ? 'study' : 'studies'}<Icon name="arrow" /></span></span></a>); })()}</li>
+          <li data-reveal="up">{(() => { const im = cardImage(i.slug, i.heroImage); return (<a class="ind ind--photo" href={i.path}>{im && <span class="ind__media"><img src={`/people/${im.id}-800.webp`} alt="" width="800" height={Math.round(800 / im.ratio)} loading="lazy" decoding="async" style={`object-position: ${im.focus}`} /></span>}<span class="ind__inner"><span class="ind__name">{i.name}</span><span class="ind__text">{i.heroLede}</span><span class="ind__meta">{count(i.slug)} case {count(i.slug) === 1 ? 'study' : 'studies'}<Icon name="arrow" /></span></span></a>); })()}</li>
         ))}
       </ul>
     </div>
@@ -57,7 +59,7 @@ const count = (slug: string) => caseStudies.filter((c) => c.industry === slug).l
     <div class="container">
       <SectionHeading eyebrow="Organizations" title="By type of organization" lede="Two kinds of organization buy differently from a single industry. These pages speak to how they buy." id="org-title" />
       <ul class="org-grid" data-reveal-stagger>
-        {audiences.map((i, k) => { const im = i.heroImage ? peopleImage(i.heroImage) : undefined; return (
+        {audiences.map((i, k) => { const im = cardImage(i.slug, i.heroImage); return (
           <li data-reveal="up">
             <a class:list={['org', { 'org--flip': k % 2 === 1 }]} href={i.path}>
               {im && <span class="org__media"><img src={`/people/${im.id}-800.webp`} alt="" width="800" height={Math.round(800 / im.ratio)} loading="lazy" decoding="async" style={`object-position: ${im.focus}`} /></span>}

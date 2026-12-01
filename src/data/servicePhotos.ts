@@ -19,9 +19,25 @@ export const servicePhotoBySlug: Record<string, string> = {
 
 /**
  * Overview-card photos (1 Dec 2026): a separate photo for each service's card on /services/, so the card no longer
- * repeats the page's own header photo. Filled as the docs/20 photos arrive; services without an entry here still
- * use their header photo on the card until theirs is supplied.
+ * repeats the page's own header photo. All 17 supplied on 1 Dec 2026 (docs/20); a service without an entry falls back
+ * to its header photo.
  */
 export const serviceCardPhotoBySlug: Record<string, string> = {
   'test-automation': 'card-test-automation',
+  'full-stack-testing': 'card-full-stack-testing',
+  'web-mobile-application-testing': 'card-web-mobile-application-testing',
+  'non-functional-testing': 'card-non-functional-testing',
+  'api-cloud-services-testing': 'card-api-cloud-services-testing',
+  'ai-test-squad': 'card-ai-test-squad',
+  'maturity-assessments': 'card-maturity-assessments',
+  'custom-software-development': 'card-custom-software-development',
+  'technology-advisory-partnership': 'card-technology-advisory-partnership',
+  'digital-agile-transformation': 'card-digital-agile-transformation',
+  'dedicated-teams': 'card-dedicated-teams',
+  'staff-augmentation': 'card-staff-augmentation',
+  'consulting-training': 'card-consulting-training',
+  'innovation-tourism': 'card-innovation-tourism',
+  'ai-service': 'card-ai-service',
+  'data-quality': 'card-data-quality',
+  'ai-governance': 'card-ai-governance',
 };

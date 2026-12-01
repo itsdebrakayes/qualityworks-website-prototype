@@ -5,6 +5,8 @@ summary: "A master prompt and 50 numbered shots that give every photo spot its o
 
 # Prompt for 50 new photos (1 Dec 2026)
 
+> **Status 1 Dec 2026: all 50 supplied and installed by file name.** The site now shows 111 different photos and none appears on more than one page (checked on the built site).
+
 **Why 50:** 31 photos on the site appear on two pages (17 Solutions overview cards and 10 Industries overview cards reuse their page's header photo; 4 testimonial portraits are on both Home and About). These 50 give each of those spots its own photo, fill the 11 empty "What to know before you start" spots, and replace 8 of the near-identical "three colleagues at a wall screen" headers.
 
 ## Master prompt (paste first, once)
