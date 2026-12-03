@@ -28,8 +28,11 @@ interface Props {
   primary?: { label: string; href: string; external?: boolean };
   /** People photo id behind the product window, or false for the window on its own (graphic variant). */
   photo?: string | false;
+  /** Show the small Navy prize card on the visual. The homepage passes false: it has its own, larger Navy
+   *  callout higher up the page (Stacy Kirk, 2 Dec 2026). */
+  navy?: boolean;
 }
-const { photo: photoId = 'px-5439459', headingId = 'products-title', eyebrow = 'Products & innovation', primary = { label: 'Explore QualityWatcher', href: '/qualitywatcher-ai-tools/' } } = Astro.props;
+const { navy = true, photo: photoId = 'px-5439459', headingId = 'products-title', eyebrow = 'Products & innovation', primary = { label: 'Explore QualityWatcher', href: '/qualitywatcher-ai-tools/' } } = Astro.props;
 const photo = photoId ? peopleImage(photoId) : null;
 const agents = [
   { k: 'Capture', t: 'Capture agent', d: 'Records complete context (screenshots, DOM, user interactions and workflows) with zero manual scripting.' },
@@ -93,10 +96,10 @@ const agents = [
       </div>
       <figcaption id="qws-cap">Interface as shown on qualitywatcher.ai (sample data).</figcaption>
     </figure>
-    <div class="qws__navy">
+    {navy && <div class="qws__navy">
       <img src="/media/stacywithnavyleaders.jpg" alt="QualityWorks CEO Stacy Kirk with U.S. Navy leaders at the prize presentation" width="160" height="120" loading="lazy" />
       <span><strong>First Prize</strong> U.S. Navy AI Augmented Testing (AIAT) Challenge<ClaimRef id="C10" /><a href="/qualityworks-wins-us-navy-ai-testing-challenge/">Read the story <Icon name="arrow" /></a></span>
-    </div>
+    </div>}
   </div>
 </div>
 <style>
@@ -128,11 +131,13 @@ const agents = [
   .qws__visual { position: relative; padding-bottom: 11rem; }
   /* The person stays visible: photo on the right, the smaller product window overlaps only its lower-left corner
      (Janique, 25 Nov 2026: "move over more to the right so we can see ..."). */
-  .qws__photo { width: 74%; margin-left: auto; display: block; aspect-ratio: 4 / 4.6; object-fit: cover; object-position: 62% 30%; border-radius: 32px; box-shadow: 0 40px 80px -40px rgba(0,0,0,.7); }
+  /* Debra-Kaye, 2 Dec 2026 walkthrough ("this picture needs to be fixed"): show the full 4:5 photo (no head
+     cropped at the top) and drop the product window to the lower left, over the table, so it covers no faces. */
+  .qws__photo { width: 74%; margin-left: auto; display: block; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; border-radius: 32px; box-shadow: 0 40px 80px -40px rgba(0,0,0,.7); }
   .qws__graphic { display: block; width: 74%; margin-left: auto; aspect-ratio: 4 / 4.6; border-radius: 32px;
     background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.16) 1px, transparent 1.5px) 0 0 / 22px 22px, linear-gradient(150deg, rgba(44,175,129,.55), rgba(41,165,154,.25) 55%, rgba(255,255,255,.04));
     border: 1px solid rgba(255,255,255,.14); }
-  .qws__win { position: absolute; left: 0; top: 18%; width: 62%; margin: 0; border-radius: 20px; overflow: hidden; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 40px 90px -30px rgba(0,0,0,.6), inset 0 1px 0 #fff; color: var(--qw-slate-900); }
+  .qws__win { position: absolute; left: 0; bottom: 0; width: 60%; margin: 0; border-radius: 20px; overflow: hidden; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 40px 90px -30px rgba(0,0,0,.6), inset 0 1px 0 #fff; color: var(--qw-slate-900); }
   .qws__bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: rgba(241,244,247,.9); border-bottom: 1px solid #e3e8ee; }
   .qws__bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; } .qws__bar i:nth-child(2) { background: #febc2e; } .qws__bar i:nth-child(3) { background: #28c840; }
   .qws__bar span { margin-left: 12px; font-size: .8rem; color: #64748b; }
@@ -176,6 +181,8 @@ const agents = [
   .qws__navy a:hover { text-decoration: underline; }
   .qws__navy a :global(svg) { width: 14px; height: 14px; }
   @media (max-width: 767px) {
+    .qws__ctas { display: grid; grid-template-columns: 1fr; }
+    .qws__ctas .btn { justify-content: center; }
     .qws__photo, .qws__graphic { width: 100%; aspect-ratio: 4 / 3; }
     .qws__win { position: relative; top: auto; width: 100%; margin-top: -3rem; }
     .qws__navy { position: relative; margin-top: var(--space-4); max-width: none; }

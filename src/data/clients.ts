@@ -45,3 +45,12 @@ export const clients: ClientMark[] = [
   { name: 'Swagbucks', industry: 'Technology', logo: '/clients/swagbucks.svg', size: 1 },
   { name: 'Legacy.com', industry: 'Media & entertainment', logo: '/clients/legacy-com.png', size: 1 },
 ];
+
+/**
+ * Order for the 2 Dec 2026 "Who we help" options (Stacy Kirk: "it starts with the biggest name clients ... put
+ * those in front"). Most widely recognised brands first, then the rest. Same 18 distinct clients as above; none
+ * added or repeated. Replace with the full list from Norda/accounting once Debra-Kaye has it.
+ */
+const recognitionOrder = ['Comcast', 'AT&T', 'FOX', 'Truist (BB&T / SunTrust)', 'Fandango', 'Ericsson', 'Children’s Miracle Network Hospitals', 'Equinox', 'DPD', 'WSSC Water', 'IEHP', 'Swagbucks', 'Legacy.com', 'Sagicor', 'JMMB Group', 'Wisynco', 'Dunmor', 'A-MAN, Inc.'];
+export const clientsByRecognition: ClientMark[] = recognitionOrder.map((n) => clients.find((c) => c.name === n)!).filter(Boolean);
+if (clientsByRecognition.length !== clients.length) throw new Error('clientsByRecognition must list every client exactly once');

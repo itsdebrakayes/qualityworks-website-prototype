@@ -105,6 +105,11 @@ export const peopleImagery: PeopleImage[] = [
   // Stock models, NOT QualityWorks staff or clients. Placeholders until commissioned photography exists (docs/17 §6).
   // Homepage hero + Why QualityWorks (26 Nov 2026): AI-generated portraits supplied by the project lead, matching
   // the agreed buyer criteria. Generated images, not real people; not QualityWorks staff or clients.
+  // Homepage hero (Stacy Kirk, 2 Dec 2026 walkthrough: approachable and diverse, casually dressed, not suit-heavy).
+  // Stock photo by Mizuno K on Pexels (Pexels licence). Models are stock models, never presented as staff or clients.
+  { id: 'hero-pair', widths: [800, 1600], ratio: 4000 / 4600, focus: '50% 30%',
+    alt: 'Two colleagues, a man in a light-blue shirt and a woman in a cream blazer, review work together on a laptop',
+    sourceUrl: 'https://www.pexels.com/photo/man-and-woman-using-laptop-in-an-office-12903148/', licence: 'pexels-licence' },
   { id: 'exec-leader', widths: [800, 1600], ratio: 1672 / 941, focus: '74% 22%',
     alt: 'A senior executive in a navy suit sits at his laptop in a high-rise office',
     sourceUrl: 'supplied by the project lead (AI-generated)', licence: 'ai-generated-supplied' },

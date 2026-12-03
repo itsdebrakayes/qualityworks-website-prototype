@@ -114,3 +114,38 @@ Comment threads on the review artifact are not activated for Claude, so they rem
 ## 8. Comments of 30 Nov 2026 (second batch), applied the same day
 
 Solutions overview (glass pathway cards, quick guide as photo + problem cards, a photo on every service card, agent diagram removed), Products (QualityWatcher AI flagship window, four glass product cards, audience chooser instead of the table), Industries (organization types as wide photo cards on mint), Resources (white hero note, glass overview cards, auto-scrolling blog strip, no separate whitepapers), About (single story photo with facts row, glass value cards with no numbers, orbit or hover growth, CEO section on white, leadership placeholder removed). Mobile and windowed views: the homepage hero now uses the dark scene at every width, and every remaining full-width teal or green section, plus the solid teal and green cards on Careers, Contact and QualityWatcher, use the hero palette or the homepage glass card (`.band-dark` and `.glass-card` in `src/styles/surfaces.css`).
+
+## 9. Stacy Kirk's walkthrough of 2 December 2026 (applied 3 Dec 2026, not deployed)
+
+Source: Zoom transcript of 2 Dec 2026, 15:02 (machine-generated, not speaker-labelled). Timestamps are approximate. Screenshots for every changed section, desktop and mobile, are in `docs/review-2026-12-02/`.
+
+### 9.1 Stacy's requests and what changed
+
+| # | Walkthrough | Change in the prototype |
+|---|---|---|
+| 1 | Opening copy (0:15 to 0:52), hero photo (12:09 to 13:00) | Hero eyebrow "Quality-driven software solutions"; lede defines quality as customer value, great user experiences and the outcomes the business needs, and says we start with the outcome, not with writing code. Tagline, palette, switcher and layout kept. New photo: Pexels 12903148 (Mizuno K, Pexels licence): a casually dressed man of ambiguous ethnicity and a Black woman working at a laptop, placed on the right and fading into the dark base. The people are stock models, not staff or clients. |
+| 2 | Work carousel (0:54 to 5:15) | New `WorkCarousel` + `featuredWork.ts`: five projects (more than three), previous and next visible, industry under each visual, solution overlay, no client names or logos, details panel removed. Legacy Land Project excluded. Disaster case management shown anonymised with an invented mock. One card (volunteer matching, public case study `social-enterprise-org`) is visibly clickable and opens a pop-out preview with "Read the full case study". Other cards wait for Stacy's approval of the pop-out. The full portfolio on the custom development page is unchanged. |
+| 3 | Products & Innovation (5:20 to 7:43) | QualityWatcher stays the lead. New Agents as a Service feature section under it. The small AaaS / PRISM / All products row is removed from the homepage only; PRISM stays everywhere else. Posture (the product label in `products.ts`, nav label "Cyber Risk Management (Posture)") is removed from the /products/ cards and chooser. |
+| 4 | Testimonials (7:45 to 8:35) | Same portrait-and-quote carousel, now with real quotes only (`homeTestimonials.ts`). No stock face is paired with a real name: monogram tiles until each person supplies a photo. Gaps are listed on each slide in review builds and block a release. Ron Hickey's slot is a review-only gap card (quote not found). |
+| 5 | Badges and Navy award (8:38 to 9:28) | Badges are a full-width strip between testimonials and clients, at about twice the old size. New Navy callout high on the page (after the stats) with a star: "First prize in the U.S. Navy AI Augmented Testing Challenge". No "AIAT". The field size is shown in review builds only (see 9.3). |
+| 6 | Who we help (9:34 to 11:44) | Two options, both with the same 18 distinct published logos, best-known first, nothing added or repeated: B, a full-width scrolling strip (default, since Stacy liked the scroll); A, a tight 6 x 3 logo wall across the full width. A review-only switch (or `?logos=a`) toggles them. |
+| 7 | Closing Instagram discussion (13:05 onward) | Left out of the website work. |
+
+### 9.2 Debra-Kaye's walkthrough notes (not requests from Stacy)
+
+- **QualityWatcher image (5:21 to 5:39, "this picture needs to be fixed").** The 4:4.6 crop cut off the presenter's head and the product window covered the presenter. Now the full 4:5 photo shows, and the window sits lower left over the table, covering no faces.
+- **Results to CTA (11:50, "This is just results. I need to move to the CTA").** Checked: Results sits directly above the closing CTA band with normal section spacing (`desktop-11-results-to-cta.webp`). Nothing was moved. Tell us if you meant a different order or spacing.
+
+### 9.3 Content and approvals still needed
+
+1. **Ron Hickey.** Verbatim quote from the Instagram post, role and company as Ron wants them shown, a portrait of Ron and written permission. Not found in the website, Drive or a public web search.
+2. **"Dr. Nanefua".** Most likely NanaEfua Afoh-Manin, CEO, Shared Harvest. That is the spelling on the public video testimonial (Vocal Video, 14 Mar 2023), and an excerpt is now in the carousel. Confirm this is the person Stacy meant and whether "Dr." should be shown (the source does not show it). Also needed: current role, a portrait and permission.
+3. **Dr. Bettye Walker, Mark (Dunmor) and Brendan Flannery (Fandango).** Re-approval for the new site, current roles (Stacy: some quotes are old), Mark's surname and portraits. "CEO" for Dr. Walker is as published on our live site; aman.org describes Dr. Walker as the developer and director of the founding research project.
+4. **Navy wording.** Confirm the callout wording. "Selected from 39 submitted proposals" comes only from our own 27 Apr 2026 announcement. It shows in review builds only until it is checked against a Navy or Palmetto Tech Bridge source. Stacy's "over 38 others" matches that count, but it is not independently verified.
+5. **Client list.** The updated list from Norda/accounting (Debra-Kaye to request), plus logo-use approval for the new site and full-colour Sagicor and Legacy.com logos. A normalised logo set would also even out sizes in Option A.
+6. **Canva reference.** Stacy's Canva client layout was not available, so Option A is our own dense layout. Please share the Canva link for a closer match.
+7. **Stacy's choice of logo option** (A or B).
+8. **Featured work sign-off.** Wording for the anonymised disaster case management card. Also confirm the 2019 "Legacy" leadership game (published case study) is fine to show, since it is not the Legacy Land Project. Both are release blockers until confirmed.
+9. **Pop-out.** Stacy's approval of the pop-out preview before it is rolled out to every card (the other cards need a public case study or approved copy).
+10. **Posture elsewhere.** The navigation and footer ("Cyber Risk Management (Posture)") and the Security Testing, Data Quality and AI Governance service copy still mention Posture. Confirm before removing.
+11. **Hero photo.** Confirm the Pexels licence is acceptable for the homepage hero, or supply a preferred licensed or generated image.

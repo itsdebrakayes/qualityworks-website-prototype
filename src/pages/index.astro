@@ -7,22 +7,24 @@ import { RELEASE, REVIEW } from '../lib/release';
  * Conversion: Contact us / Talk to an expert (/contact-us/) from the hero, every service pillar, the portfolio,
  *   QualityWatcher, results and the closing band (Stacy Kirk: "I don't want anyone to be like, how do I reach them?").
  *
- * STRUCTURE — follows the CEO executive review of 24 Nov 2026 (docs/17-executive-review.md), top to bottom:
- *   1 HERO (kept: Samsung-style scroll intro, "Engineered for Excellence."; new: senior business-leader photo,
- *     AI-powered testing + custom software named first, three service cards rise in on scroll)
- *   2 STATS "Quality you can measure" (kept, Stacy liked it)
- *   3 WHY QUALITYWORKS (kept copy; one large portrait instead of the small collage)
- *   4 SERVICES: three adjacent photo pillars, testing and development emphasised (replaces the scroll story)
- *   4b FEATURED WORK: custom development portfolio preview (PortfolioGallery mode="preview") linking to the
- *     full portfolio on /services/custom-software-development/#portfolio
- *   5 PRODUCTS & INNOVATION: QualityWatcher showcase + Navy AIAT prize (QwShowcase); PRISM de-emphasised
- *   6 TESTIMONIALS: large portrait + frosted-glass quote carousel (TestimonialStage; placeholders) + awards strip
- *   8 EXPERIENCE ACROSS INDUSTRIES: client logo cluster (LogoCluster; replaces "Who we help")
- *   9 RESULTS: three recognisable US engagements (BB&T/SunTrust now Truist, WSSC, US telecom)
+ * STRUCTURE — CEO executive review of 24 Nov 2026 plus the 2 Dec 2026 walkthrough (docs/17-executive-review.md §9):
+ *   1 HERO (Samsung-style scroll intro, "Engineered for Excellence."; 2 Dec: quality-driven, outcome-first copy and an
+ *     approachable licensed stock photo of two colleagues on the right, fading into the dark base)
+ *   2 STATS "Quality you can measure" (kept)
+ *   2b NAVY AWARD CALLOUT (2 Dec: prominent, with a star; plain wording, no "AIAT")
+ *   3 WHY QUALITYWORKS (kept)
+ *   4 SERVICES: three photo pillars
+ *   4b FEATURED WORK: WorkCarousel (2 Dec: industry under each visual, solution overlay, no client names, no details
+ *     panel, one pop-out case study preview as a prototype)
+ *   5 PRODUCTS & INNOVATION: QualityWatcher showcase (QwShowcase, Navy card moved up to 2b)
+ *   5b AGENTS AS A SERVICE feature (2 Dec: replaces the small AaaS / PRISM / All products row)
+ *   6 TESTIMONIALS: real client quotes (homeTestimonials.ts) with monogram tiles until people supply photos
+ *   7 BADGES strip between testimonials and clients (2 Dec)
+ *   8 WHO WE HELP: two review options, B scrolling strip (default) and A logo wall (ClientLogos)
+ *   9 RESULTS: three recognisable US engagements
  *   12 closing CtaBand (kept)
- *   Removed by request: Where we work (LA/Kingston map), Insights (no AEO case for a homepage blog strip; the
- *   blog and resource hub stay in the navigation), Speaking & events.
- * Data: services.ts (`pathways`), caseStudies.ts, portfolio.ts, testimonialPlaceholders.ts, clients.ts,
+ *   Removed by request: Where we work, Insights, Speaking & events.
+ * Data: services.ts (`pathways`), caseStudies.ts, featuredWork.ts, homeTestimonials.ts, clients.ts, products.ts,
  *   peopleImagery.ts, site.ts (`ctas`), claims.ts via StatBlock/ClaimRef.
  * SEO: inline title/description. JSON-LD: Organization. No breadcrumbs.
  * Requirements: AC-HOME-1 (h1, hero CTA and the three pathway links visible at 1440 x 900 after the intro),
@@ -40,19 +42,21 @@ import Icon from '../components/Icon.astro';
 import StatBlock from '../components/StatBlock.astro';
 import ClaimRef from '../components/ClaimRef.astro';
 import CtaBand from '../components/CtaBand.astro';
-import PortfolioGallery from '../components/PortfolioGallery.astro';
+import WorkCarousel from '../components/WorkCarousel.astro';
+import ClientLogos from '../components/ClientLogos.astro';
+import AgentOrbit from '../components/products/AgentOrbit.astro';
 import QwShowcase from '../components/QwShowcase.astro';
 import TestimonialStage from '../components/TestimonialStage.astro';
-import LogoCluster from '../components/LogoCluster.astro';
 import { pathways } from '../data/services';
-import { products } from '../data/products';
 import { caseStudyBySlug } from '../data/caseStudies';
 import { peopleImage, peopleSrc, peopleSrcset } from '../data/peopleImagery';
 import { ctas } from '../data/site';
+import { agentCatalogFacts } from '../data/products';
 import { organizationLd } from '../lib/schema';
 
-// Hero: an experienced business leader (Stacy: "the hero section is supposed to make them a hero").
-const heroImage = peopleImage('exec-leader');
+// Hero: two colleagues working together (Stacy Kirk, 2 Dec 2026: approachable and diverse, casually dressed,
+// not formal or suit-heavy). Licensed stock (Pexels); the people are models, not staff or clients.
+const heroImage = peopleImage('hero-pair');
 // Hero service tabs (AI-powered testing and custom development first, per the CEO review).
 const heroTabs = [
   { label: 'AI-Powered Testing', text: 'Release with confidence. AI-augmented testing and quality engineering, with human expertise at every step.', href: '/services/test-automation/' },
@@ -76,7 +80,6 @@ const featuredCases = [
   { slug: 'ai-powered-test-case-generation-wssc', label: 'WSSC Water', kind: 'AI-powered testing', short: 'AI-powered test case generation', outcome: 'Piloted with the WSSC QA team' },
   { slug: 'telecom-automation', label: 'US telecom & media company', kind: 'Test automation', short: 'Automation across many projects', outcome: '~500 testing hours saved weekly' },
 ].map((f) => ({ ...f, cs: caseStudyBySlug(f.slug)! })).filter((f) => f.cs);
-const agents = products.find((p) => p.slug === 'agents-as-a-service');
 ---
 <BaseLayout
   seo={{ title: 'QualityWorks Consulting Group | Software Quality, Custom Software & AI', description: 'QualityWorks tests smarter, builds faster and deploys AI: AI-powered testing, custom web and mobile development, and agentic business solutions since 2010.' }}
@@ -95,17 +98,19 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
   <section class="hero surface-dark" aria-labelledby="hero-title">
     <p class="intro__hint" aria-hidden="true"><i></i>Scroll</p>
     <div class="hero__media">
-      <img class="hero__photo" src={peopleSrc(heroImage)} srcset={peopleSrcset(heroImage)} sizes="100vw"
-        alt={heroImage.alt} width="1672" height="941" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${heroImage.focus}`} />
+      <img class="hero__photo" src={peopleSrc(heroImage)} srcset={peopleSrcset(heroImage)} sizes="(min-width: 1024px) 56vw, 100vw"
+        alt={heroImage.alt} width="1600" height="1840" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${heroImage.focus}`} />
       <span class="hero__teal" aria-hidden="true"></span>
     </div>
     <div class="container hero__grid">
       <div class="hero__copy">
         <p class="hero__brand" data-reveal="fade"><img src="/brand/qualityworks-wordmark-white.png" alt="" width="146" height="32" /></p>
-        <p class="hero__eyebrow" data-reveal="fade">Human expertise · AI-powered possibilities</p>
+        <p class="hero__eyebrow" data-reveal="fade">Quality-driven software solutions</p>
         {/* Tagline per the brand guide: title case, always with the period. */}
         <h1 id="hero-title" class="display" data-words><span class="word" style="--w:0">Engineered</span><br /><span class="word" style="--w:1">for</span> <span class="word hero__excel" style="--w:2">Excellence.</span></h1>
-        <p class="lede hero__lede" data-reveal style="--i:3">Your vision deserves exceptional software. We bring the people, precision and AI-powered expertise to make it happen.</p>
+        {/* Quality-driven framing (Stacy Kirk, 2 Dec 2026 walkthrough 0:15 to 0:52 and 12:09 to 13:00): quality means
+            customer value, great user experiences and the outcomes clients need; we start with the outcome, not the code. */}
+        <p class="lede hero__lede" data-reveal style="--i:3">To us, quality means real value for your customers, great user experiences and the outcomes your business needs. So we start with the outcome you&rsquo;re trying to achieve, not with writing code.</p>
         <div class="hero__card" data-cycle="6000" data-reveal style="--i:4; --cycle-ms:6000ms">
           <div class="hero__tabs" role="tablist" aria-label="What we do">
             {heroTabs.map((t, i) => (
@@ -157,6 +162,24 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
         ]}
         footnote="Figures as currently published on qualityworkscg.com. Measurement context for the 90%, $30M and 80% figures requires verification before launch; they have not been independently verified."
       />
+    </div>
+  </section>
+
+  {/* 2b NAVY AWARD CALLOUT — Stacy Kirk, 2 Dec 2026 (8:56 to 9:25): "I want that to be pretty prominent ... with a
+      star". Plain wording, no "AIAT" acronym. Source: our news post of 27 Apr 2026 (claim C10). The field size
+      ("39 submitted proposals") is stated only in that post, so it shows in review builds only until verified. */}
+  <section class="navy-sec" aria-labelledby="navy-title">
+    <div class="container">
+      <div class="navy" data-reveal>
+        <span class="navy__star" aria-hidden="true"><Icon name="star" /></span>
+        <span class="navy__copy">
+          <span class="navy__eyebrow">Award · QualityWatcher</span>
+          <strong id="navy-title" class="navy__title">First prize in the U.S. Navy AI Augmented Testing Challenge</strong>
+          <span class="navy__text">Our AI-powered testing platform, QualityWatcher, won first prize for automating the path from requirements to test cases.<ClaimRef id="C10" />{REVIEW && <span class="navy__verify"> Selected from 39 submitted proposals (as stated in our 27 Apr 2026 announcement; verify before launch).</span>}</span>
+        </span>
+        <span class="navy__photo"><img src="/media/stacywithnavyleaders.jpg" alt="QualityWorks CEO Stacy Kirk with U.S. Navy leaders at the prize presentation" width="320" height="240" loading="lazy" /></span>
+        <a class="navy__cta" href="/qualityworks-wins-us-navy-ai-testing-challenge/">Read the story<Icon name="arrow" /></a>
+      </div>
     </div>
   </section>
 
@@ -227,26 +250,45 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
         <div class="section-intro" data-reveal>
           <p class="eyebrow">Custom development · Featured work</p>
           <h2 id="work-title" class="display-sm">Software we design, build and stand behind</h2>
-          <p class="lede">Web and mobile products for banks, clinics, carriers and cities. Browse the work, then tell us what you want to build.</p>
+          <p class="lede">Platforms and apps we have designed, built and tested, from volunteer matching to disaster case management. Browse the work, then tell us what you want to build.</p>
         </div>
         <div class="btn-row">
           <Button href="/services/custom-software-development/#portfolio" label="Explore our work" variant="secondary" />
           <Button href="/contact-us/" label="Start a project" />
         </div>
       </div>
-      <PortfolioGallery mode="preview" id="featured-work" />
+      {/* 2 Dec 2026: industry under each visual, solution overlay, no client names, no details panel; one card
+          prototypes the pop-out case study preview (WorkCarousel.astro, featuredWork.ts). */}
+      <WorkCarousel />
     </div>
   </section>
 
   {/* 5 PRODUCTS & INNOVATION — QualityWatcher first, with the Navy AIAT prize (CEO review). Dark band. */}
   <section class="section surface-dark qw-sec" aria-labelledby="products-title">
     <div class="container">
-      <QwShowcase />
-      <ul class="products__more">
-        {agents && <li><a href={agents.path}><strong>Agents as a Service</strong> — named AI agents for business teams, with people approving the work<Icon name="arrow" /></a></li>}
-        <li><a href="/products/prism/"><strong>PRISM™</strong> — AI output quality scoring · coming soon<Icon name="arrow" /></a></li>
-        <li><a href="/products/"><strong>All products</strong> — compare what each one does<Icon name="arrow" /></a></li>
-      </ul>
+      <QwShowcase navy={false} />
+    </div>
+  </section>
+
+  {/* 5b AGENTS AS A SERVICE — its own feature section, comparable to QualityWatcher (Stacy Kirk, 2 Dec 2026, 7:21 to
+      7:43: "instead of having that row of the prism ... let's have another section for agents as a service under
+      here. So just how you've done for Quality Watcher"). The old small row (AaaS / PRISM / All products) is removed
+      from the homepage only; PRISM stays in the navigation and on /products/. Facts restate the AaaS page. */}
+  <section class="section surface-mint aaas-sec" aria-labelledby="aaas-title">
+    <div class="container aaas">
+      <div class="aaas__visual" data-reveal="fade"><AgentOrbit /></div>
+      <div class="aaas__copy">
+        <p class="eyebrow">Products &amp; innovation · Agents as a Service</p>
+        <h2 id="aaas-title" class="aaas__h">AI agents for your business. <span class="mark">People stay in charge.</span></h2>
+        <p class="lede">Choose named AI agents for sales, support, marketing, admin, finance and operations. QualityWorks configures them for your tools, so your team stops losing time to repeat work.</p>
+        <ol class="aaas__steps">
+          {agentCatalogFacts.steps.map((st, i) => <li><span class="aaas__n" aria-hidden="true">0{i + 1}</span><span><strong>{st.title}</strong>{st.text}</span></li>)}
+        </ol>
+        <div class="btn-row">
+          <a class="btn" href="/products/agents-as-a-service/">Explore Agents as a Service<Icon name="arrow" /></a>
+          <a class="btn btn--secondary" href="/products/">See all products</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -258,13 +300,21 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
         <p class="eyebrow">Testimonials</p>
         <h2 id="proof-title" class="display-sm">What our clients say</h2>
       </div>
-      <TestimonialStage />
-      <ul class="awards" aria-label="Awards and recognition">
+      {/* Real client quotes only (homeTestimonials.ts); monogram tiles until each person supplies a photo. */}
+      <TestimonialStage source="real" />
+    </div>
+  </section>
+
+  {/* 7 BADGES — a visible strip between testimonials and clients (Stacy Kirk, 2 Dec 2026: "a bar in between the
+      2 sections"). */}
+  <section class="badges-sec" aria-label="Awards and recognition">
+    <div class="container">
+      <ul class="awards">
         <li><img src="/brand/Clutch_TopAutomationTesting-500x540.png" alt="Clutch: Top Automation Testing Company" width="72" height="78" loading="lazy" /></li>
         <li><img src="/brand/Clutch_TopComplianceTesting-500x540.png" alt="Clutch: Top Compliance Testing Company" width="72" height="78" loading="lazy" /></li>
         <li><img src="/brand/Clutch_TopRecoveryTesting-1-500x540.png" alt="Clutch: Top Global Recovery Testing Company" width="72" height="78" loading="lazy" /><ClaimRef id="C12" /></li>
         <li class="award-txt"><a href="/qualityworks-wins-inc-best-in-business-2025-award/"><span class="award__brand">Inc.</span> Best in Business 2025</a><ClaimRef id="C11" /></li>
-        <li class="award-txt"><a href="/qualityworks-wins-us-navy-ai-testing-challenge/">First Prize · U.S. Navy AIAT Challenge</a><ClaimRef id="C10" /></li>
+        <li class="award-txt award-txt--navy"><a href="/qualityworks-wins-us-navy-ai-testing-challenge/"><Icon name="star" /><span>First prize<small>U.S. Navy AI Augmented Testing Challenge</small></span></a><ClaimRef id="C10" /></li>
       </ul>
     </div>
   </section>
@@ -275,9 +325,19 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
       <div class="section-intro section-intro--center" data-reveal>
         <p class="eyebrow">Who we help</p>
         <h2 id="clients-title" class="display-sm">Experience across industries</h2>
-        <p class="lede">Hover or tap a logo to see the industry.</p>
+        <p class="lede">Teams in media, telecom, finance, healthcare, logistics, the public sector and more have trusted us with their software.</p>
       </div>
-      <LogoCluster />
+      {/* Two options for Stacy to choose from (2 Dec 2026). Option B (scrolling strip) shows by default because
+          Stacy liked the scroll; ?logos=a shows Option A. The switch is review-only. */}
+      {REVIEW && (
+        <div class="logo-opt" role="group" aria-label="Review: choose a logo layout">
+          <span>Review option:</span>
+          <button type="button" data-logo-opt="b" aria-pressed="true">B · Scrolling strip</button>
+          <button type="button" data-logo-opt="a" aria-pressed="false">A · Logo wall</button>
+        </div>
+      )}
+      <div class="logos-b" data-logos="b"><ClientLogos variant="marquee" /></div>
+      {REVIEW && <div class="logos-a" data-logos="a" hidden><ClientLogos variant="grid" /></div>}
       <p class="clients-more"><a class="link-arrow" href="/industries/">Browse industries<Icon name="arrow" /></a></p>
     </div>
   </section>
@@ -308,6 +368,20 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
 
   {/* 12 Closing CTA — kept (Stacy: "Yeah, that's fine"). */}
   <CtaBand title="Tell us what you’re trying to launch." text="Testing, a new product or an AI initiative — one conversation is enough to find out whether we can help." primary={{ label: 'Contact us', href: '/contact-us/', kind: 'primary' }} secondary={ctas.caseStudies} eyebrow="Let’s talk" />
+  {/* Review-only switch between the two "Who we help" options (?logos=a opens Option A). */}
+  {REVIEW && (
+    <script is:inline>
+      (function () {
+        var btns = document.querySelectorAll('[data-logo-opt]'); if (!btns.length) return;
+        var set = function (v) {
+          document.querySelectorAll('[data-logos]').forEach(function (el) { el.hidden = el.getAttribute('data-logos') !== v; });
+          btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-logo-opt') === v ? 'true' : 'false'); });
+        };
+        btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-logo-opt')); }); });
+        if (new URLSearchParams(location.search).get('logos') === 'a') set('a');
+      })();
+    </script>
+  )}
   {/* Scroll intro driver: sets --p on the intro and --ip on <html> (header reveal). Desktop + motion only. */}
   <script is:inline>
     (function () {
@@ -395,6 +469,7 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
   .hero__explore { --btn-bg: #fff; --btn-fg: var(--qw-slate-900); --btn-border: #fff; }
   .hero__contact { --btn-fg: #fff; --btn-border: rgba(255,255,255,.7); }
   .hero__contact:hover { --btn-bg: #fff; --btn-fg: var(--qw-slate-900); --btn-border: #fff; }
+  @media (max-width: 767px) { .hero__photo { aspect-ratio: 4 / 3; } }
   @media (max-width: 1023px) {
     .hero__photo { -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
     .hero__tab { padding: 12px 12px 14px; }
@@ -403,15 +478,19 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
   @media (min-width: 1024px) {
     .hero { display: flex; align-items: center; padding-block: var(--space-12) 8.5rem; min-height: 100vh; }
     .hero__grid { width: 100%; padding-top: 0; }
-    .hero__media { position: absolute; inset: 0; width: auto; }
+    /* 2 Dec 2026: the portrait-format team photo sits on the right 56% and fades into the dark base on its left
+       edge, so the palette, teal edge and copy column stay as Stacy liked them. */
+    .hero__media { position: absolute; top: 0; bottom: 0; right: 0; left: auto; width: 56%; }
     .hero__photo { height: 100%; aspect-ratio: auto; }
+    /* Fade on the container (not the img) so the intro zoom never pushes the soft edge out of view. */
+    .hero__media { -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 16%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 16%, #000 38%); }
     /* Overlay per the reference (project lead, 26 Nov 2026): left-to-right gradients only (no bottom fade): a subtle dark gradient behind the copy
        (white text), plus a faint teal tint from the left edge that fades out exactly where the text column
        begins (--text-x = the container's left edge). The executive on the right stays untouched. */
     .hero__teal { --text-x: max(var(--gutter), calc((100% - var(--container)) / 2)); display: block; position: absolute; inset: 0; pointer-events: none;
-      background:
-        linear-gradient(90deg, rgba(41,165,154,.55) 0%, rgba(41,165,154,.3) calc(var(--text-x) * .6), rgba(41,165,154,0) var(--text-x)),
-        linear-gradient(90deg, rgba(9,22,27,.78) 0%, rgba(9,22,27,.66) 34%, rgba(9,22,27,.3) 55%, rgba(9,22,27,0) 70%); }
+      /* The teal edge now comes from .hero::before (the photo no longer reaches the left edge); this only darkens
+         the bottom of the photo a little where the service cards overlap it. */
+      background: linear-gradient(180deg, rgba(9,22,27,0) 62%, rgba(9,22,27,.5) 100%); }
     .hero__brand img { filter: none; }
     .hero__eyebrow { color: #7FDCC9; }
     .hero__copy h1 { color: #fff; }
@@ -535,22 +614,60 @@ const agents = products.find((p) => p.slug === 'agents-as-a-service');
 
   /* ---------- PRODUCTS: QualityWatcher on dark ---------- */
   .qw-sec { position: relative; overflow: hidden; background: radial-gradient(42% 60% at 0% 20%, rgba(44,175,129,.2), transparent 70%), linear-gradient(135deg, #0E3B38 0%, #114A45 50%, #1B2733 100%); }
-  .products__more { list-style: none; padding: 0; margin: var(--space-12) 0 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .products__more li { display: flex; }
-  .products__more a { flex: 1; display: block; position: relative; padding: var(--space-4) 3rem var(--space-4) var(--space-5); border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; text-decoration: none; font-size: var(--fs-base); transition: transform var(--dur-base) var(--ease-out), background var(--dur-base); }
-  .products__more a:hover { transform: translateY(-3px); background: rgba(255,255,255,.12); }
-  .products__more :global(svg) { position: absolute; right: var(--space-5); top: 50%; translate: 0 -50%; width: 1em; height: 1em; }
+
+  /* ---------- AGENTS AS A SERVICE: feature section under QualityWatcher (2 Dec 2026) ---------- */
+  .aaas { display: grid; gap: var(--space-12); align-items: center; }
+  @media (min-width: 1024px) { .aaas { grid-template-columns: 1fr 1fr; gap: var(--space-16); } }
+  .aaas__h { margin: var(--space-3) 0 var(--space-5); font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.9rem); line-height: 1.05; letter-spacing: -0.03em; }
+  .aaas__steps { list-style: none; margin: var(--space-6) 0 var(--space-8); padding: 0; display: grid; gap: var(--space-3); }
+  .aaas__steps li { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(255,255,255,.8); border: 1px solid rgba(41,165,154,.25); box-shadow: 0 12px 30px -24px rgba(17,74,69,.5); }
+  .aaas__steps strong { display: block; font: 800 var(--fs-md)/1.2 var(--font-display); margin-bottom: 2px; }
+  .aaas__n { flex: none; font: 800 var(--fs-sm)/1.6 var(--font-display); letter-spacing: .1em; color: var(--qw-teal-800); }
+  @media (max-width: 1023px) { .aaas__visual { order: 2; } }
+
+  /* ---------- NAVY AWARD CALLOUT (2 Dec 2026) ---------- */
+  .navy-sec { padding-block: 0 var(--space-12); }
+  .navy { position: relative; display: grid; gap: var(--space-5); align-items: center; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); border-radius: 28px; color: #fff; text-decoration: none;
+    background: radial-gradient(60% 120% at 0% 0%, rgba(95,214,179,.28), transparent 60%), linear-gradient(120deg, #0C1C21 0%, #114A45 60%, #1D8C7F 100%);
+    box-shadow: 0 0 0 1px rgba(95,214,179,.35), 0 40px 80px -40px rgba(12,28,33,.8); transition: transform 300ms; }
+  .navy:hover { transform: translateY(-3px); }
+  @media (min-width: 900px) { .navy { grid-template-columns: auto 1fr auto; gap: var(--space-8); } }
+  .navy__star { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(140deg, #FFE08A, #F2B533); color: #5C3D00; box-shadow: 0 0 0 8px rgba(242,181,51,.18), 0 16px 30px -12px rgba(242,181,51,.7); }
+  .navy__star :global(svg) { width: 44px; height: 44px; fill: currentColor; stroke-width: 1.2; }
+  .navy__copy { display: grid; gap: var(--space-2); }
+  .navy__eyebrow { font: 800 var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: #FFE08A; }
+  .navy__title { font: 800 clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
+  .navy__text { font-size: var(--fs-md); color: rgba(255,255,255,.86); max-width: 46rem; }
+  .navy__verify { display: block; width: fit-content; margin-top: var(--space-2); padding: .1em .45em; border-radius: 6px; background: #FFF4D6; color: #7A5300; font-size: var(--fs-sm); }
+  .navy__photo img { display: block; width: 220px; height: 150px; object-fit: cover; border-radius: 18px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.7); }
+  .navy__cta { display: inline-flex; gap: 8px; align-items: center; font: 700 var(--fs-sm)/1 var(--font-display); color: #A6EEDD; text-decoration: none; }
+  .navy__cta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .navy__cta:hover { text-decoration: underline; }
+  .navy__copy :global(.claim-ref), .navy__copy :global(a) { position: relative; z-index: 1; }
+  .navy__cta :global(svg) { width: 16px; height: 16px; }
+  @media (min-width: 900px) { .navy__cta { position: absolute; right: clamp(1.25rem, 1rem + 1.5vw, 2rem); bottom: 12px; } .navy { padding-bottom: 2.75rem; } }
+  @media (max-width: 899px) { .navy__photo img { width: 100%; height: auto; aspect-ratio: 16 / 9; } }
 
   /* ---------- TESTIMONIALS ---------- */
   .testi-sec { overflow: hidden; }
-  .awards { list-style: none; padding: 0; margin: var(--space-16) 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-4) var(--space-8); }
+  /* Badge strip: a full-width bar between testimonials and clients (2 Dec 2026), badges about twice the old size. */
+  .badges-sec { padding-block: var(--space-8); background: #fff; border-block: 1px solid rgba(34,43,55,.08); box-shadow: inset 0 1px 0 #fff; }
+  .awards { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-5) clamp(1.5rem, 1rem + 2.5vw, 3.5rem); }
   .awards li { position: relative; }
-  .awards img { width: 64px; height: auto; display: block; }
-  .award-txt a { display: inline-flex; align-items: center; gap: 8px; padding: .7em 1.2em; border-radius: 999px; background: var(--qw-mint-50); color: var(--qw-slate-900); text-decoration: none; font: 700 var(--fs-sm)/1.2 var(--font-display); }
+  .awards img { width: clamp(84px, 6vw + 40px, 120px); height: auto; display: block; }
+  .award-txt a { display: inline-flex; align-items: center; gap: 10px; padding: .9em 1.5em; border-radius: 999px; background: var(--qw-mint-50); border: 1px solid rgba(41,165,154,.3); color: var(--qw-slate-900); text-decoration: none; font: 700 var(--fs-md)/1.2 var(--font-display); }
+  .award-txt--navy a { background: #0C1C21; border-color: #0C1C21; color: #fff; text-align: left; }
+  .award-txt--navy a :global(svg) { width: 26px; height: 26px; fill: #F2B533; color: #F2B533; flex: none; }
+  .award-txt--navy small { display: block; font: 600 var(--fs-xs)/1.3 var(--font-body, inherit); color: rgba(255,255,255,.8); }
   .award__brand { font: 900 1.2rem/1 var(--font-display); letter-spacing: -0.02em; }
 
   /* ---------- CLIENTS ---------- */
   .clients-more { text-align: center; margin-top: var(--space-8); }
+  .clients-sec { overflow: hidden; }
+  .logo-opt { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); margin: 0 auto var(--space-6); padding: 6px; width: fit-content; border-radius: 999px; background: #FFF8E6; border: 1px dashed #D9A93B; font: 700 var(--fs-xs)/1 var(--font-display); color: #5C4100; }
+  .logo-opt span { padding-inline: var(--space-3); }
+  .logo-opt button { border: 0; border-radius: 999px; padding: .6em 1em; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .logo-opt button[aria-pressed="true"] { background: var(--qw-slate-900); color: #fff; }
 
   /* ---------- RESULTS: photo cards with glass captions ---------- */
   .results { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }

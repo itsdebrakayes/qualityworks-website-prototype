@@ -13,29 +13,45 @@
  *   region is polite and only announces on manual navigation (auto-advance sets aria-live="off").
  */
 import Icon from './Icon.astro';
-import { testimonialPlaceholders as items } from '../data/testimonialPlaceholders';
-// Portrait set: 'home' uses t-1..t-4; 'about' uses t-5..t-8 so the two pages never show the same faces (1 Dec 2026).
-const { portraits = 'home' } = Astro.props as { portraits?: 'home' | 'about' };
-const photoFor = (id: string) => portraits === 'about' ? id.replace(/^t-(\d+)$/, (_, n) => `t-${Number(n) + 4}`) : id;
+import { testimonialPlaceholders } from '../data/testimonialPlaceholders';
+import { homeTestimonials } from '../data/homeTestimonials';
 import { peopleImage, peopleSrc, peopleSrcset } from '../data/peopleImagery';
-import { RELEASE } from '../lib/release';
+import { RELEASE, REVIEW } from '../lib/release';
+// source 'real' (homepage, 2 Dec 2026): verbatim client quotes from homeTestimonials.ts, with a monogram tile where
+//   the person's own photo is missing (never a stock face on a real name) and review-only gap notes.
+// source 'placeholder' (About page): sample quotes with stock portraits; 'about' uses t-5..t-8 so pages never share faces.
+const { portraits = 'home', source = 'placeholder' } = Astro.props as { portraits?: 'home' | 'about'; source?: 'placeholder' | 'real' };
+const photoFor = (id: string) => portraits === 'about' ? id.replace(/^t-(\d+)$/, (_, n) => `t-${Number(n) + 4}`) : id;
+type Item = { placeholder: boolean; missing: boolean; quote?: string; name: string; role?: string; org?: string; industry?: string; photo?: string; gaps: string[]; sourceNote?: string; sourceUrl?: string };
+const items: Item[] = source === 'real'
+  ? homeTestimonials.filter((t) => REVIEW || !t.missing).map((t) => ({ ...t, placeholder: false, missing: !!t.missing }))
+  : testimonialPlaceholders.map((t) => ({ ...t, placeholder: true, missing: false, photo: photoFor(t.photo), gaps: [] }));
+const initials = (n: string) => n.replace(/^Dr\.?\s+/, '').split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 ---
 <div class="ts" data-ts role="region" aria-roledescription="carousel" aria-label="What our clients say">
   <div class="ts__slides" aria-live="off">
     {items.map((t, i) => {
-      const img = peopleImage(photoFor(t.photo));
+      const img = t.photo ? peopleImage(t.photo) : undefined;
+      const blocker = RELEASE && (t.placeholder ? 'placeholder-testimonial' : t.gaps.length ? 'testimonial-approval-pending' : undefined);
       return (
-        <figure class:list={['ts__slide', { 'is-active': i === 0 }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`} data-release-blocker={RELEASE && t.placeholder ? 'placeholder-testimonial' : undefined}>
-          <div class="ts__photo"><img src={peopleSrc(img)} srcset={peopleSrcset(img)} sizes="(min-width: 960px) 55vw, 100vw" alt={t.placeholder ? img.alt : `${t.name}, ${t.role}, ${t.org}`} width="1200" height="1500" loading="lazy" style={`object-position:${img.focus}`} /></div>
+        <figure class:list={['ts__slide', { 'is-active': i === 0, 'ts__slide--gap': t.missing }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`} data-release-blocker={blocker || undefined}>
+          {img
+            ? <div class="ts__photo"><img src={peopleSrc(img)} srcset={peopleSrcset(img)} sizes="(min-width: 960px) 55vw, 100vw" alt={t.placeholder ? img.alt : `${t.name}, ${t.role}, ${t.org}`} width="1200" height="1500" loading="lazy" style={`object-position:${img.focus}`} /></div>
+            : <div class="ts__photo ts__mono" aria-hidden="true"><span class="ts__mono-i">{initials(t.name)}</span>{t.org && <span class="ts__mono-org">{t.org}</span>}{REVIEW && <span class="ts__mono-flag">Portrait needed</span>}</div>}
           <div class="ts__panel">
             {t.placeholder && <span class="ts__sample">Sample testimonial · placeholder</span>}
             <span class="ts__mark" aria-hidden="true">“</span>
-            <blockquote><p>{t.quote}</p></blockquote>
+            {t.missing
+              ? <div class="ts__missing"><span class="ts__sample">Content needed · not published</span><p>{t.name}&rsquo;s quote goes here once we have the verbatim text and written permission.</p></div>
+              : <blockquote cite={t.sourceUrl}><p>{t.quote}</p></blockquote>}
             <figcaption>
               <strong>{t.name}</strong>
-              <span>{t.role}, {t.org}</span>
-              <span class="ts__ind">{t.industry}</span>
+              {(t.role || t.org) && <span>{[t.role, t.org].filter(Boolean).join(', ')}</span>}
+              {t.industry && <span class="ts__ind">{t.industry}</span>}
             </figcaption>
+            {REVIEW && t.gaps.length > 0 && (
+              <details class="ts__gaps"><summary>Still needed ({t.gaps.length})</summary><ul>{t.gaps.map((g) => <li>{g}</li>)}</ul>{t.sourceNote && <p>Source: {t.sourceNote}</p>}</details>
+            )}
           </div>
         </figure>
       );
@@ -65,6 +81,17 @@ import { RELEASE } from '../lib/release';
   .ts__panel figcaption strong { font: 800 var(--fs-lg)/1.2 var(--font-display); }
   .ts__ind { justify-self: start; margin-top: var(--space-2); padding: .3em .8em; border-radius: 999px; background: var(--qw-teal-500); color: var(--qw-slate-900); font: 700 var(--fs-xs)/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .05em; }
   .ts__controls { display: none; }
+  /* Monogram tile: stands in for a real person's own photo until they supply one (never a stock face). */
+  .ts__mono { position: relative; display: grid; place-content: center; justify-items: center; gap: var(--space-3); background: radial-gradient(120% 90% at 20% 10%, #1D8C7F 0%, #114A45 55%, #0C1C21 100%); color: #fff; }
+  .ts__mono-i { font: 800 clamp(4rem, 2rem + 6vw, 7.5rem)/1 var(--font-display); letter-spacing: -.02em; }
+  .ts__mono-org { font: 700 var(--fs-sm)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: #A6EEDD; }
+  .ts__mono-flag { position: absolute; top: var(--space-5); left: var(--space-5); padding: .35em .85em; border-radius: 999px; background: #FFF4D6; color: #7A5300; font: 700 var(--fs-xs)/1.2 var(--font-display); }
+  .ts__slide--gap .ts__mono { background: repeating-linear-gradient(135deg, #22303A 0 14px, #1B2730 14px 28px); }
+  .ts__missing p { margin: 0; font: 600 var(--fs-lg)/1.45 var(--font-display); color: var(--qw-slate-700); }
+  .ts__gaps { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border-radius: 14px; background: #FFF8E6; border: 1px dashed #D9A93B; font-size: var(--fs-sm); color: #5C4100; }
+  .ts__gaps summary { cursor: pointer; font: 700 var(--fs-sm)/1.3 var(--font-display); }
+  .ts__gaps ul { margin: var(--space-2) 0 0; padding-left: 1.2em; }
+  .ts__gaps p { margin: var(--space-2) 0 0; }
   @media (min-width: 960px) {
     .ts__slide { grid-template-columns: 58% 1fr; align-items: center; }
     .ts__photo { aspect-ratio: 5 / 4.4; grid-column: 1; grid-row: 1; }

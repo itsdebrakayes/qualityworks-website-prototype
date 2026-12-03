@@ -39,9 +39,14 @@ const isExt = (p: (typeof products)[number]) => p.path.startsWith('http');
 const host = (u: string) => new URL(u).hostname.replace('www.', '');
 const where = (p: (typeof products)[number]) => isExt(p) ? host(p.path) : p.externalUrl ? `This site, then ${host(p.externalUrl)}` : 'On this site';
 const qw = products.find((p) => p.slug === 'qualitywatcher-ai-tools')!;
-const others = products.filter((p) => p.slug !== 'qualitywatcher-ai-tools');
+// Posture is no longer sold (Stacy Kirk, 2 Dec 2026 walkthrough 7:21: "We not selling posture anymore"), so it is
+// left out of this listing. Its record stays in products.ts because the navigation, footer and a few service pages
+// still mention it: those mentions are flagged for Stacy to confirm before they are removed (docs/17 §9).
+const discontinued = new Set(['posture']);
+const listed = products.filter((p) => !discontinued.has(p.slug));
+const others = listed.filter((p) => p.slug !== 'qualitywatcher-ai-tools');
 ---
-<BaseLayout seo={{ title: 'Products & Innovations: QualityWatcher, Agents as a Service, PRISM | QualityWorks', description: 'QualityWorks products: QualityWatcher AI testing tools, QualityWatcher test management, Agents as a Service, the PRISM AI output quality standard and Posture.' }} breadcrumbs={crumbs}>
+<BaseLayout seo={{ title: 'Products & Innovations: QualityWatcher, Agents as a Service, PRISM | QualityWorks', description: 'QualityWorks products: QualityWatcher AI testing tools, QualityWatcher test management, Agents as a Service and the PRISM AI output quality standard.' }} breadcrumbs={crumbs}>
   <PageHero tone="teal" image={peopleImage('px-5668778')} eyebrow="Products & Innovations" title="Software we build, alongside the services we deliver" lede="Products are things you can use or buy; services are work we do with you. Several products live on their own platforms — this page shows where each one lives before you click." breadcrumbs={crumbs} />
 
   {/* 1. Main feature: a look into QualityWatcher AI. */}
@@ -65,7 +70,7 @@ const others = products.filter((p) => p.slug !== 'qualitywatcher-ai-tools');
   {/* 2. The other four products as homepage glass cards. */}
   <section class="section surface-mint" aria-labelledby="more-title">
     <div class="container">
-      <SectionHeading eyebrow="More from QualityWorks" title="Four more ways we help" id="more-title" />
+      <SectionHeading eyebrow="More from QualityWorks" title="Three more ways we help" id="more-title" />
       <ul class="pcards" data-reveal-stagger>
         {others.map((p) => (
           <li class:list={['glass-card', tintFor[p.accent] ?? '']} data-reveal="up">
@@ -86,7 +91,7 @@ const others = products.filter((p) => p.slug !== 'qualitywatcher-ai-tools');
     <div class="container">
       <SectionHeading eyebrow="Find your fit" title="Which product is for you?" lede="Start from who you are; we will point you to the right product and tell you where it lives." id="compare-title" />
       <ul class="chooser" data-reveal-stagger>
-        {products.map((p) => (
+        {listed.map((p) => (
           <li class="chooser__row" data-reveal="up">
             <span class="chooser__who"><span class="chooser__ico" aria-hidden="true"><Icon name="team" /></span><span><span class="chooser__k">If you are</span>{forWhom[p.slug]}</span></span>
             <span class="chooser__line" aria-hidden="true"><i></i><Icon name="arrow" /></span>
@@ -114,7 +119,7 @@ const others = products.filter((p) => p.slug !== 'qualitywatcher-ai-tools');
   .qwf__window { border-radius: 28px; padding: clamp(1rem, .5rem + 2vw, 2rem); background: linear-gradient(160deg, rgba(41,165,154,.18), rgba(236,247,246,.9) 60%); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 40px 80px -40px rgba(17,74,69,.5); }
   /* Product glass cards: four in a row on desktop. */
   .pcards { list-style: none; margin: var(--space-10) 0 0; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: stretch; }
-  @media (min-width: 1024px) { .pcards { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1024px) { .pcards { grid-template-columns: repeat(3, 1fr); } }
   /* Where-it-lives label holds hostnames: sentence case and normal tracking so long names wrap between words. */
   .pcards :global(.glass-card__label) { text-transform: none; letter-spacing: .01em; font-size: .8rem; overflow-wrap: anywhere; }
   .pcards__for { margin: var(--space-2) 0 0; font-size: var(--fs-sm); color: var(--qw-slate-900); }

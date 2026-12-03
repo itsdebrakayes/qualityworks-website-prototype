@@ -1,0 +1,198 @@
+---
+/**
+ * WorkCarousel: the homepage "Featured work" carousel (Stacy Kirk, 2 Dec 2026 walkthrough 0:54 to 5:15).
+ *
+ * Replaces PortfolioGallery mode="preview" on the homepage:
+ *   - Revolving 3D carousel that holds any number of projects, with the previous and next ones visible.
+ *   - Under each visual: the INDUSTRY. Over the visual: a short label naming the SOLUTION we built.
+ *     No client names or logos; no separate details panel underneath (Stacy: "let's not do that").
+ *   - The project image is visibly clickable where a pop-out exists. PROTOTYPE: one card (a real, published case
+ *     study) opens a pop-out preview with a clear link to the full story. Other cards get it only after Stacy
+ *     approves the pattern; until then they simply rotate the carousel.
+ * Data: src/data/featuredWork.ts (screens are illustrative mocks; each card says so).
+ * Pop-out: a native modal <dialog> (focus containment, Escape, inert page; focus returns to the card).
+ * No JS / reduced motion: a horizontal scroll-snap row; the pop-out card links straight to the case study.
+ */
+import AppScreen from './AppScreen.astro';
+import Icon from './Icon.astro';
+import { featuredWork } from '../data/featuredWork';
+import { caseStudyBySlug } from '../data/caseStudies';
+import { REVIEW, RELEASE } from '../lib/release';
+const items = featuredWork.map((w) => ({ ...w, cs: w.popout ? caseStudyBySlug(w.popout.caseStudy) : undefined }));
+---
+<div class="wc" data-wc>
+  <div class="wc__stage" role="region" aria-roledescription="carousel" aria-label="Featured work" tabindex="0">
+    <ol class="wc__track">
+      {items.map((w, i) => (
+        <li class="wc__slide" data-release-blocker={RELEASE && w.review ? 'work-card-signoff-pending' : undefined} data-i={i} aria-label={`${i + 1} of ${items.length}: ${w.solution}, ${w.industry}`}>
+          {w.cs
+            ? <a class="wc__frame wc__frame--open" href={`/case-studies/${w.cs.slug}/`} data-wc-open={`wc-pop-${w.slug}`} aria-haspopup="dialog">
+                <AppScreen spec={w.screen} accent={w.accent} />
+                <span class="wc__over"><span class="wc__sol">{w.solution}</span></span>
+                <span class="wc__cue"><Icon name="search" />Preview the case study</span>
+                <span class="visually-hidden">{w.solution}: preview the case study</span>
+              </a>
+            : <div class="wc__frame">
+                <AppScreen spec={w.screen} accent={w.accent} />
+                <span class="wc__over"><span class="wc__sol">{w.solution}</span></span>
+              </div>}
+          <p class="wc__ind">{w.industry}</p>
+          {REVIEW && w.review && <p class="wc__review">{w.review}</p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="wc__controls">
+    <button type="button" class="wc__btn" data-wc-prev aria-label="Previous project"><Icon name="arrow" /></button>
+    <div class="wc__dots">{items.map((w, i) => <button type="button" class="wc__dot" data-wc-dot={i} aria-label={`Show ${w.solution}`}></button>)}</div>
+    <button type="button" class="wc__btn" data-wc-next aria-label="Next project"><Icon name="arrow" /></button>
+  </div>
+  <p class="wc__note">Screens are illustrative. Client names are not shown.</p>
+
+  {items.filter((w) => w.cs && w.popout).map((w) => (
+    <dialog class="wc-pop" id={`wc-pop-${w.slug}`} aria-labelledby={`wc-pop-t-${w.slug}`}>
+      <div class="wc-pop__inner">
+        <button type="button" class="wc-pop__x" data-wc-close aria-label="Close preview"><Icon name="close" /></button>
+        <div class="wc-pop__visual"><AppScreen spec={w.screen} accent={w.accent} /><p>Illustrative screen</p></div>
+        <div class="wc-pop__body">
+          <p class="wc-pop__meta"><span class="wc-pop__ind">{w.industry}</span><span>Case study</span></p>
+          <h3 id={`wc-pop-t-${w.slug}`}>{w.solution}</h3>
+          <p class="wc-pop__lede">{w.popout!.summary}</p>
+          <ul class="wc-pop__built">{w.popout!.built.map((b) => <li><Icon name="check" />{b}</li>)}</ul>
+          {w.cs!.metrics?.length > 0 && <dl class="wc-pop__nums">{w.cs!.metrics.map((m: any) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>}
+          <div class="wc-pop__ctas">
+            <a class="btn" href={`/case-studies/${w.cs!.slug}/`}>Read the full case study<Icon name="arrow" /></a>
+            <a class="btn btn--secondary" href="/contact-us/">Start a project</a>
+          </div>
+          {REVIEW && <p class="wc__review">Prototype: this is the only card with a pop-out. Roll out to every card after Stacy approves it.</p>}
+        </div>
+      </div>
+    </dialog>
+  ))}
+</div>
+<style>
+  .wc { position: relative; }
+  .wc__stage { outline: none; }
+  .wc__track { list-style: none; margin: 0; padding: 0 0 var(--space-4); display: flex; gap: var(--space-6); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .wc__slide { flex: 0 0 min(86%, 620px); scroll-snap-align: center; }
+  .wc__frame { position: relative; display: block; padding: 4%; border-radius: 24px; color: inherit; text-decoration: none;
+    background: linear-gradient(160deg, rgba(41,165,154,.22) 0%, rgba(255,255,255,.95) 76%); border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 30px 60px -30px rgba(17,74,69,.4), inset 0 1px 0 #fff; transition: transform 300ms, box-shadow 300ms; }
+  /* Solution overlay: one short label on a dark glass bar across the bottom of the visual. */
+  .wc__over { position: absolute; left: 4%; right: 4%; bottom: 4%; display: flex; align-items: flex-end; padding: 18% 5% 4.5%; border-radius: 0 0 14px 14px;
+    background: linear-gradient(180deg, rgba(12,28,33,0) 0%, rgba(12,28,33,.72) 55%, rgba(12,28,33,.9) 100%); pointer-events: none; }
+  .wc__sol { font: 800 clamp(1rem, .8rem + .9vw, 1.5rem)/1.15 var(--font-display); color: #fff; letter-spacing: -0.01em; }
+  /* Clickable cue (pop-out card only). */
+  .wc__cue { position: absolute; top: 7%; right: 7%; display: inline-flex; align-items: center; gap: 8px; padding: .55em 1em; border-radius: 999px;
+    background: #fff; color: var(--qw-slate-900); font: 700 var(--fs-sm)/1 var(--font-display); box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); transition: transform 250ms, background 250ms; }
+  .wc__cue :global(svg) { width: 16px; height: 16px; }
+  .wc__frame--open { cursor: zoom-in; }
+  .wc__frame--open:hover, .wc__frame--open:focus-visible { box-shadow: 0 40px 80px -36px rgba(17,74,69,.6), 0 0 0 3px var(--qw-teal-500); }
+  .wc__frame--open:hover .wc__cue, .wc__frame--open:focus-visible .wc__cue { transform: scale(1.06); background: var(--qw-mint-50); }
+  .wc__ind { margin: var(--space-4) 0 0; text-align: center; font: 700 var(--fs-sm)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--qw-teal-800); }
+  .wc__review { margin: var(--space-2) auto 0; max-width: 34rem; padding: .5em .9em; border-radius: 10px; background: #FFF8E6; border: 1px dashed #D9A93B; color: #5C4100; font-size: var(--fs-xs); text-align: center; }
+  .wc__note { margin: var(--space-3) 0 0; text-align: center; font-size: var(--fs-xs); color: var(--qw-slate-700); }
+  .wc__controls { display: none; }
+
+  /* Enhanced (JS): tilted 3D carousel with the previous and next projects visible. */
+  .wc.is-3d .wc__stage { position: relative; perspective: 1800px; perspective-origin: 50% 40%; }
+  .wc.is-3d .wc__track { position: relative; display: block; overflow: visible; padding: 0; height: var(--stage-h, 460px); transform-style: preserve-3d; }
+  .wc.is-3d .wc__slide { --w: min(46%, 560px); position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); transform-style: preserve-3d; cursor: pointer;
+    transform: translateX(calc(var(--d) * 70%)) translateZ(calc(var(--ad) * -220px)) rotateY(calc(var(--d) * -24deg)) scale(calc(1 - var(--ad) * 0.06));
+    opacity: calc(1 - var(--ad) * 0.3); z-index: calc(10 - var(--ad)); filter: saturate(calc(1 - var(--ad) * 0.3));
+    transition: transform 900ms cubic-bezier(.2,.8,.2,1), opacity 700ms ease, filter 700ms ease; }
+  .wc.is-3d .wc__slide.is-far { opacity: 0; pointer-events: none; }
+  .wc.is-3d .wc__slide.is-active { cursor: default; }
+  .wc.is-3d .wc__slide:not(.is-active) .wc__cue, .wc.is-3d .wc__slide:not(.is-active) .wc__review, .wc.is-3d .wc__slide:not(.is-active) .wc__ind { opacity: 0; }
+  .wc__ind, .wc__review { transition: opacity 400ms; }
+  .wc.is-3d .wc__slide:not(.is-active) .wc__frame { pointer-events: none; }
+  .wc.is-3d .wc__controls { display: flex; align-items: center; justify-content: center; gap: var(--space-4); margin-top: var(--space-5); }
+  .wc__btn { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.75); color: var(--qw-slate-900); box-shadow: 0 8px 24px -10px rgba(34,43,55,.4); cursor: pointer; transition: transform 200ms, background 200ms; }
+  .wc__btn:hover { transform: scale(1.08); background: #fff; }
+  .wc__btn :global(svg) { width: 20px; height: 20px; }
+  .wc__btn[data-wc-prev] :global(svg) { transform: rotate(180deg); }
+  .wc__dots { display: flex; gap: 2px; }
+  .wc__dot { width: 24px; height: 24px; border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; transition: width 300ms; }
+  .wc__dot::before { content: ""; width: 10px; height: 10px; border-radius: 10px; background: rgba(54,65,79,.3); transition: width 300ms, background 300ms; }
+  .wc__dot.is-active { width: 40px; }
+  .wc__dot.is-active::before { width: 34px; background: var(--qw-teal-500); }
+  @media (max-width: 767px) {
+    .wc.is-3d .wc__slide { --w: 84%; transform: translateX(calc(var(--d) * 96%)) translateZ(calc(var(--ad) * -120px)) rotateY(calc(var(--d) * -18deg)); }
+    .wc__cue { font-size: var(--fs-xs); }
+  }
+  @media (prefers-reduced-motion: reduce) { .wc.is-3d .wc__slide { transition: none; } }
+
+  /* Pop-out preview */
+  .wc-pop { width: min(1040px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 28px; background: #fff; color: var(--qw-slate-900); box-shadow: 0 60px 120px -40px rgba(0,0,0,.6); overflow: auto; }
+  .wc-pop::backdrop { background: rgba(9,22,27,.72); backdrop-filter: blur(6px); }
+  .wc-pop[open] { animation: wc-pop-in 420ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes wc-pop-in { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .wc-pop[open] { animation: none; } }
+  .wc-pop__inner { position: relative; display: grid; }
+  @media (min-width: 880px) { .wc-pop__inner { grid-template-columns: 1.05fr 1fr; } }
+  .wc-pop__x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--qw-slate-900); color: #fff; cursor: pointer; }
+  .wc-pop__x :global(svg) { width: 18px; height: 18px; }
+  .wc-pop__visual { padding: clamp(1.25rem, 1rem + 1.5vw, 2.5rem); background: linear-gradient(160deg, #0C1C21 0%, #114A45 100%); display: grid; align-content: center; gap: var(--space-3); }
+  .wc-pop__visual p { margin: 0; text-align: center; font-size: var(--fs-xs); color: rgba(255,255,255,.7); }
+  .wc-pop__body { padding: clamp(1.5rem, 1rem + 2vw, 3rem); }
+  .wc-pop__meta { display: flex; gap: var(--space-3); align-items: center; margin: 0 0 var(--space-3); font: 700 var(--fs-xs)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--qw-slate-700); }
+  .wc-pop__ind { padding: .35em .85em; border-radius: 999px; background: var(--qw-teal-500); color: var(--qw-slate-900); }
+  .wc-pop h3 { margin: 0 0 var(--space-4); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.1; }
+  .wc-pop__lede { margin: 0 0 var(--space-4); font-size: var(--fs-base); line-height: 1.6; }
+  .wc-pop__built { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-2); }
+  .wc-pop__built li { display: flex; gap: 10px; align-items: flex-start; }
+  .wc-pop__built :global(svg) { flex: none; width: 20px; height: 20px; color: var(--qw-teal-800); margin-top: 2px; }
+  .wc-pop__nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: 0 0 var(--space-6); }
+  .wc-pop__nums div { display: flex; flex-direction: column-reverse; gap: 4px; padding: var(--space-4); border-radius: 16px; background: var(--qw-mint-50); border: 1px solid rgba(41,165,154,.25); }
+  .wc-pop__nums dd { margin: 0; font: 800 clamp(1.5rem, 1.2rem + .8vw, 2rem)/1 var(--font-display); color: var(--qw-teal-800); }
+  .wc-pop__nums dt { font-size: var(--fs-sm); }
+  .wc-pop__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-wc]').forEach((root) => {
+    // Pop-out: open the dialog instead of following the link (the link stays the no-JS fallback).
+    root.querySelectorAll<HTMLAnchorElement>('[data-wc-open]').forEach((a) => {
+      const dlg = document.getElementById(a.dataset.wcOpen!) as HTMLDialogElement | null;
+      if (!dlg || typeof dlg.showModal !== 'function') return;
+      a.addEventListener('click', (e) => { e.preventDefault(); dlg.showModal(); });
+      dlg.querySelector('[data-wc-close]')?.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', () => a.focus());
+    });
+    if (reduce) return;
+    const slides = [...root.querySelectorAll<HTMLElement>('.wc__slide')];
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-wc-dot]')];
+    const stage = root.querySelector<HTMLElement>('.wc__stage')!;
+    const n = slides.length; if (!n) return;
+    root.classList.add('is-3d');
+    let active = 0;
+    const size = () => root.style.setProperty('--stage-h', `${slides[active].offsetHeight}px`);
+    const render = () => {
+      slides.forEach((s, i) => {
+        let d = i - active; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+        s.style.setProperty('--d', String(d)); s.style.setProperty('--ad', String(Math.min(Math.abs(d), 3)));
+        s.classList.toggle('is-active', d === 0); s.classList.toggle('is-far', Math.abs(d) > 1);
+        s.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
+        s.querySelectorAll<HTMLElement>('a').forEach((a) => (a.tabIndex = d === 0 ? 0 : -1));
+      });
+      dots.forEach((d, i) => { d.classList.toggle('is-active', i === active); d.setAttribute('aria-current', i === active ? 'true' : 'false'); });
+      size();
+    };
+    const go = (i: number) => { active = (i + n) % n; render(); };
+    root.querySelector('[data-wc-prev]')?.addEventListener('click', () => go(active - 1));
+    root.querySelector('[data-wc-next]')?.addEventListener('click', () => go(active + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    slides.forEach((s, i) => s.addEventListener('click', () => { if (i !== active) go(i); }));
+    stage.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(active - 1); if (e.key === 'ArrowRight') go(active + 1); });
+    let x0: number | null = null;
+    stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    stage.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(active + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+    addEventListener('resize', size);
+    render();
+    // Drifts to the next project every 7s until the visitor interacts.
+    let timer = window.setInterval(() => go(active + 1), 7000);
+    const stop = () => { clearInterval(timer); timer = 0; };
+    root.addEventListener('pointerenter', stop); root.addEventListener('focusin', stop);
+  });
+</script>
