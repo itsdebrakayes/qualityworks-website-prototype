@@ -7,20 +7,22 @@ import { RELEASE, REVIEW } from '../lib/release';
  * Conversion: Contact us / Talk to an expert (/contact-us/) from the hero, every service pillar, the portfolio,
  *   QualityWatcher, results and the closing band (Stacy Kirk: "I don't want anyone to be like, how do I reach them?").
  *
- * STRUCTURE — CEO executive review of 24 Nov 2026 plus the 2 Dec 2026 walkthrough (docs/17-executive-review.md §9):
- *   1 HERO (Samsung-style scroll intro, "Engineered for Excellence."; 2 Dec: quality-driven, outcome-first copy and an
- *     approachable licensed stock photo of two colleagues on the right, fading into the dark base)
+ * STRUCTURE — CEO executive review of 24 Nov 2026, the 2 Dec 2026 walkthrough and the 4 Dec corrections
+ *   (docs/17-executive-review.md §9 and §10):
+ *   1 HERO (Samsung-style scroll intro, "Engineered for Excellence."; 2 Dec: quality-driven, outcome-first copy;
+ *     4 Dec: the live site's own hero photo, full-bleed, with the original teal gradient)
  *   2 STATS "Quality you can measure" (kept)
- *   2b NAVY AWARD CALLOUT (2 Dec: prominent, with a star; plain wording, no "AIAT")
  *   3 WHY QUALITYWORKS (kept)
  *   4 SERVICES: three photo pillars
  *   4b FEATURED WORK: WorkCarousel (2 Dec: industry under each visual, solution overlay, no client names, no details
  *     panel, one pop-out case study preview as a prototype)
- *   5 PRODUCTS & INNOVATION: QualityWatcher showcase (QwShowcase, Navy card moved up to 2b)
- *   5b AGENTS AS A SERVICE feature (2 Dec: replaces the small AaaS / PRISM / All products row)
+ *   5 PRODUCTS & INNOVATION: QualityWatcher showcase (QwShowcase, Navy card shown in 7 instead)
+ *   5b AGENTS AS A SERVICE feature (2 Dec: replaces the small AaaS / PRISM / All products row; 4 Dec: a clickable
+ *     browser-window preview of the AaaS page instead of the orbit graphic)
  *   6 TESTIMONIALS: real client quotes (homeTestimonials.ts) with monogram tiles until people supply photos
- *   7 BADGES strip between testimonials and clients (2 Dec)
- *   8 WHO WE HELP: two review options, B scrolling strip (default) and A logo wall (ClientLogos)
+ *   7 BADGES strip between testimonials and clients (2 Dec), headed by the Navy prize glass panel (4 Dec: moved
+ *     here from under the stats; full photo plus a capability-statement style break-down)
+ *   8 WHO WE HELP: scrolling logo strip (ClientLogos marquee; chosen 4 Dec, logo-wall option retired)
  *   9 RESULTS: three recognisable US engagements
  *   12 closing CtaBand (kept)
  *   Removed by request: Where we work, Insights, Speaking & events.
@@ -44,7 +46,6 @@ import ClaimRef from '../components/ClaimRef.astro';
 import CtaBand from '../components/CtaBand.astro';
 import WorkCarousel from '../components/WorkCarousel.astro';
 import ClientLogos from '../components/ClientLogos.astro';
-import AgentOrbit from '../components/products/AgentOrbit.astro';
 import QwShowcase from '../components/QwShowcase.astro';
 import TestimonialStage from '../components/TestimonialStage.astro';
 import { pathways } from '../data/services';
@@ -54,9 +55,9 @@ import { ctas } from '../data/site';
 import { agentCatalogFacts } from '../data/products';
 import { organizationLd } from '../lib/schema';
 
-// Hero: two colleagues working together (Stacy Kirk, 2 Dec 2026: approachable and diverse, casually dressed,
-// not formal or suit-heavy). Licensed stock (Pexels); the people are models, not staff or clients.
-const heroImage = peopleImage('hero-pair');
+// Hero: the photo from the live qualityworkscg.com homepage, two colleagues at a screen (4 Dec 2026; matches Stacy
+// Kirk's 2 Dec description: casually dressed, approachable, not suit-heavy). Full-bleed with the original teal gradient.
+const heroImage = peopleImage('hero-live');
 // Hero service tabs (AI-powered testing and custom development first, per the CEO review).
 const heroTabs = [
   { label: 'AI-Powered Testing', text: 'Release with confidence. AI-augmented testing and quality engineering, with human expertise at every step.', href: '/services/test-automation/' },
@@ -98,8 +99,8 @@ const featuredCases = [
   <section class="hero surface-dark" aria-labelledby="hero-title">
     <p class="intro__hint" aria-hidden="true"><i></i>Scroll</p>
     <div class="hero__media">
-      <img class="hero__photo" src={peopleSrc(heroImage)} srcset={peopleSrcset(heroImage)} sizes="(min-width: 1024px) 56vw, 100vw"
-        alt={heroImage.alt} width="1600" height="1840" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${heroImage.focus}`} />
+      <img class="hero__photo" src={peopleSrc(heroImage)} srcset={peopleSrcset(heroImage)} sizes="100vw"
+        alt={heroImage.alt} width="1920" height="1090" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${heroImage.focus}`} />
       <span class="hero__teal" aria-hidden="true"></span>
     </div>
     <div class="container hero__grid">
@@ -162,24 +163,6 @@ const featuredCases = [
         ]}
         footnote="Figures as currently published on qualityworkscg.com. Measurement context for the 90%, $30M and 80% figures requires verification before launch; they have not been independently verified."
       />
-    </div>
-  </section>
-
-  {/* 2b NAVY AWARD CALLOUT — Stacy Kirk, 2 Dec 2026 (8:56 to 9:25): "I want that to be pretty prominent ... with a
-      star". Plain wording, no "AIAT" acronym. Source: our news post of 27 Apr 2026 (claim C10). The field size
-      ("39 submitted proposals") is stated only in that post, so it shows in review builds only until verified. */}
-  <section class="navy-sec" aria-labelledby="navy-title">
-    <div class="container">
-      <div class="navy" data-reveal>
-        <span class="navy__star" aria-hidden="true"><Icon name="star" /></span>
-        <span class="navy__copy">
-          <span class="navy__eyebrow">Award · QualityWatcher</span>
-          <strong id="navy-title" class="navy__title">First prize in the U.S. Navy AI Augmented Testing Challenge</strong>
-          <span class="navy__text">Our AI-powered testing platform, QualityWatcher, won first prize for automating the path from requirements to test cases.<ClaimRef id="C10" />{REVIEW && <span class="navy__verify"> Selected from 39 submitted proposals (as stated in our 27 Apr 2026 announcement; verify before launch).</span>}</span>
-        </span>
-        <span class="navy__photo"><img src="/media/stacywithnavyleaders.jpg" alt="QualityWorks CEO Stacy Kirk with U.S. Navy leaders at the prize presentation" width="320" height="240" loading="lazy" /></span>
-        <a class="navy__cta" href="/qualityworks-wins-us-navy-ai-testing-challenge/">Read the story<Icon name="arrow" /></a>
-      </div>
     </div>
   </section>
 
@@ -276,7 +259,21 @@ const featuredCases = [
       from the homepage only; PRISM stays in the navigation and on /products/. Facts restate the AaaS page. */}
   <section class="section surface-mint aaas-sec" aria-labelledby="aaas-title">
     <div class="container aaas">
-      <div class="aaas__visual" data-reveal="fade"><AgentOrbit /></div>
+      {/* Windowed preview of the Agents as a Service page (4 Dec 2026 correction: no orbit graphic). A browser
+          window shows a capture of /products/agents-as-a-service/ that scrolls on hover or focus; the whole window
+          opens the page. Recapture public/media/aaas-page-preview.webp whenever that page changes. */}
+      <div class="aaas__visual" data-reveal="fade">
+        <a class="aaas-win" href="/products/agents-as-a-service/" aria-label="Open the Agents as a Service page">
+          <span class="aaas-win__bar" aria-hidden="true">
+            <span class="aaas-win__dots"><i></i><i></i><i></i></span>
+            <span class="aaas-win__url">qualityworkscg.com/products/agents-as-a-service/</span>
+          </span>
+          <span class="aaas-win__view">
+            <img src="/media/aaas-page-preview.webp" alt="" width="1280" height="5790" loading="lazy" decoding="async" />
+          </span>
+          <span class="aaas-win__hint" aria-hidden="true">Open the page<Icon name="arrow" /></span>
+        </a>
+      </div>
       <div class="aaas__copy">
         <p class="eyebrow">Products &amp; innovation · Agents as a Service</p>
         <h2 id="aaas-title" class="aaas__h">AI agents for your business. <span class="mark">People stay in charge.</span></h2>
@@ -309,12 +306,38 @@ const featuredCases = [
       2 sections"). */}
   <section class="badges-sec" aria-label="Awards and recognition">
     <div class="container">
+      {/* NAVY PRIZE GLASS PANEL — 4 Dec 2026 correction: the Navy prize sits here with the badges (above them), not
+          under the stats. A glass window with the full, uncropped photo of Stacy receiving the prize and a short
+          break-down styled after the capability statement's Navy strip (cream, gold border, medal mark, uppercase
+          title). Plain wording, no "AIAT" acronym, no "contract awarded". Every fact below is from our news post of
+          27 Apr 2026 (claim C10); the field size is shown in review builds only until verified. */}
+      <article class="prize" aria-labelledby="prize-title" data-reveal>
+        <figure class="prize__photo">
+          <img src="/media/stacywithnavyleaders.jpg" alt="QualityWorks CEO Stacy Kirk receives the first prize from U.S. Navy leaders at the Eastern Defense Summit" width="1168" height="1200" loading="lazy" />
+        </figure>
+        <div class="prize__body">
+          <div class="prize__strip">
+            <span class="prize__mark" aria-hidden="true"><Icon name="medal" /></span>
+            <div>
+              <h2 id="prize-title" class="prize__title">First prize: U.S. Navy AI Augmented Testing Challenge</h2>
+              <p class="prize__sub">QualityWatcher, our AI testing platform, won first prize.<ClaimRef id="C10" /></p>
+            </div>
+          </div>
+          <dl class="prize__facts">
+            <div><dt>Award</dt><dd>$75,000 first prize</dd></div>
+            <div><dt>Run by</dt><dd>The Navy&rsquo;s PEO MLB, with Palmetto Tech Bridge</dd></div>
+            <div><dt>Presented at</dt><dd>Eastern Defense Summit, Charleston, South Carolina</dd></div>
+            <div><dt>Why it won</dt><dd>Judges cited how QualityWatcher automates the full path from requirements to test cases</dd></div>
+          </dl>
+          {REVIEW && <p class="prize__verify">Review only: our announcement says we were selected from 39 submitted proposals, one of five finalists. Verify before launch.</p>}
+          <a class="prize__cta" href="/qualityworks-wins-us-navy-ai-testing-challenge/">Read the story<Icon name="arrow" /></a>
+        </div>
+      </article>
       <ul class="awards">
         <li><img src="/brand/Clutch_TopAutomationTesting-500x540.png" alt="Clutch: Top Automation Testing Company" width="72" height="78" loading="lazy" /></li>
         <li><img src="/brand/Clutch_TopComplianceTesting-500x540.png" alt="Clutch: Top Compliance Testing Company" width="72" height="78" loading="lazy" /></li>
         <li><img src="/brand/Clutch_TopRecoveryTesting-1-500x540.png" alt="Clutch: Top Global Recovery Testing Company" width="72" height="78" loading="lazy" /><ClaimRef id="C12" /></li>
         <li class="award-txt"><a href="/qualityworks-wins-inc-best-in-business-2025-award/"><span class="award__brand">Inc.</span> Best in Business 2025</a><ClaimRef id="C11" /></li>
-        <li class="award-txt award-txt--navy"><a href="/qualityworks-wins-us-navy-ai-testing-challenge/"><Icon name="star" /><span>First prize<small>U.S. Navy AI Augmented Testing Challenge</small></span></a><ClaimRef id="C10" /></li>
       </ul>
     </div>
   </section>
@@ -327,17 +350,8 @@ const featuredCases = [
         <h2 id="clients-title" class="display-sm">Experience across industries</h2>
         <p class="lede">Teams in media, telecom, finance, healthcare, logistics, the public sector and more have trusted us with their software.</p>
       </div>
-      {/* Two options for Stacy to choose from (2 Dec 2026). Option B (scrolling strip) shows by default because
-          Stacy liked the scroll; ?logos=a shows Option A. The switch is review-only. */}
-      {REVIEW && (
-        <div class="logo-opt" role="group" aria-label="Review: choose a logo layout">
-          <span>Review option:</span>
-          <button type="button" data-logo-opt="b" aria-pressed="true">B · Scrolling strip</button>
-          <button type="button" data-logo-opt="a" aria-pressed="false">A · Logo wall</button>
-        </div>
-      )}
-      <div class="logos-b" data-logos="b"><ClientLogos variant="marquee" /></div>
-      {REVIEW && <div class="logos-a" data-logos="a" hidden><ClientLogos variant="grid" /></div>}
+      {/* Scrolling logo strip (Stacy Kirk chose it on 4 Dec 2026; the logo-wall option is retired). */}
+      <ClientLogos variant="marquee" />
       <p class="clients-more"><a class="link-arrow" href="/industries/">Browse industries<Icon name="arrow" /></a></p>
     </div>
   </section>
@@ -368,20 +382,6 @@ const featuredCases = [
 
   {/* 12 Closing CTA — kept (Stacy: "Yeah, that's fine"). */}
   <CtaBand title="Tell us what you’re trying to launch." text="Testing, a new product or an AI initiative — one conversation is enough to find out whether we can help." primary={{ label: 'Contact us', href: '/contact-us/', kind: 'primary' }} secondary={ctas.caseStudies} eyebrow="Let’s talk" />
-  {/* Review-only switch between the two "Who we help" options (?logos=a opens Option A). */}
-  {REVIEW && (
-    <script is:inline>
-      (function () {
-        var btns = document.querySelectorAll('[data-logo-opt]'); if (!btns.length) return;
-        var set = function (v) {
-          document.querySelectorAll('[data-logos]').forEach(function (el) { el.hidden = el.getAttribute('data-logos') !== v; });
-          btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-logo-opt') === v ? 'true' : 'false'); });
-        };
-        btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-logo-opt')); }); });
-        if (new URLSearchParams(location.search).get('logos') === 'a') set('a');
-      })();
-    </script>
-  )}
   {/* Scroll intro driver: sets --p on the intro and --ip on <html> (header reveal). Desktop + motion only. */}
   <script is:inline>
     (function () {
@@ -469,7 +469,6 @@ const featuredCases = [
   .hero__explore { --btn-bg: #fff; --btn-fg: var(--qw-slate-900); --btn-border: #fff; }
   .hero__contact { --btn-fg: #fff; --btn-border: rgba(255,255,255,.7); }
   .hero__contact:hover { --btn-bg: #fff; --btn-fg: var(--qw-slate-900); --btn-border: #fff; }
-  @media (max-width: 767px) { .hero__photo { aspect-ratio: 4 / 3; } }
   @media (max-width: 1023px) {
     .hero__photo { -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
     .hero__tab { padding: 12px 12px 14px; }
@@ -478,19 +477,15 @@ const featuredCases = [
   @media (min-width: 1024px) {
     .hero { display: flex; align-items: center; padding-block: var(--space-12) 8.5rem; min-height: 100vh; }
     .hero__grid { width: 100%; padding-top: 0; }
-    /* 2 Dec 2026: the portrait-format team photo sits on the right 56% and fades into the dark base on its left
-       edge, so the palette, teal edge and copy column stay as Stacy liked them. */
-    .hero__media { position: absolute; top: 0; bottom: 0; right: 0; left: auto; width: 56%; }
+    .hero__media { position: absolute; inset: 0; width: auto; }
     .hero__photo { height: 100%; aspect-ratio: auto; }
-    /* Fade on the container (not the img) so the intro zoom never pushes the soft edge out of view. */
-    .hero__media { -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 16%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 16%, #000 38%); }
     /* Overlay per the reference (project lead, 26 Nov 2026): left-to-right gradients only (no bottom fade): a subtle dark gradient behind the copy
        (white text), plus a faint teal tint from the left edge that fades out exactly where the text column
        begins (--text-x = the container's left edge). The executive on the right stays untouched. */
     .hero__teal { --text-x: max(var(--gutter), calc((100% - var(--container)) / 2)); display: block; position: absolute; inset: 0; pointer-events: none;
-      /* The teal edge now comes from .hero::before (the photo no longer reaches the left edge); this only darkens
-         the bottom of the photo a little where the service cards overlap it. */
-      background: linear-gradient(180deg, rgba(9,22,27,0) 62%, rgba(9,22,27,.5) 100%); }
+      background:
+        linear-gradient(90deg, rgba(41,165,154,.55) 0%, rgba(41,165,154,.3) calc(var(--text-x) * .6), rgba(41,165,154,0) var(--text-x)),
+        linear-gradient(90deg, rgba(9,22,27,.78) 0%, rgba(9,22,27,.66) 34%, rgba(9,22,27,.3) 55%, rgba(9,22,27,0) 70%); }
     .hero__brand img { filter: none; }
     .hero__eyebrow { color: #7FDCC9; }
     .hero__copy h1 { color: #fff; }
@@ -616,37 +611,37 @@ const featuredCases = [
   .qw-sec { position: relative; overflow: hidden; background: radial-gradient(42% 60% at 0% 20%, rgba(44,175,129,.2), transparent 70%), linear-gradient(135deg, #0E3B38 0%, #114A45 50%, #1B2733 100%); }
 
   /* ---------- AGENTS AS A SERVICE: feature section under QualityWatcher (2 Dec 2026) ---------- */
-  .aaas { display: grid; gap: var(--space-12); align-items: center; }
-  @media (min-width: 1024px) { .aaas { grid-template-columns: 1fr 1fr; gap: var(--space-16); } }
+  .aaas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); align-items: center; }
+  .aaas > * { min-width: 0; }
+  @media (min-width: 1024px) { .aaas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); } }
   .aaas__h { margin: var(--space-3) 0 var(--space-5); font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.9rem); line-height: 1.05; letter-spacing: -0.03em; }
   .aaas__steps { list-style: none; margin: var(--space-6) 0 var(--space-8); padding: 0; display: grid; gap: var(--space-3); }
   .aaas__steps li { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(255,255,255,.8); border: 1px solid rgba(41,165,154,.25); box-shadow: 0 12px 30px -24px rgba(17,74,69,.5); }
   .aaas__steps strong { display: block; font: 800 var(--fs-md)/1.2 var(--font-display); margin-bottom: 2px; }
   .aaas__n { flex: none; font: 800 var(--fs-sm)/1.6 var(--font-display); letter-spacing: .1em; color: var(--qw-teal-800); }
+  /* Windowed page preview (4 Dec 2026): browser chrome around a tall capture that scrolls on hover/focus. */
+  .aaas-win { position: relative; display: block; border-radius: 18px; overflow: hidden; background: #fff; color: inherit; text-decoration: none;
+    box-shadow: 0 0 0 1px rgba(17,74,69,.14), 0 50px 90px -40px rgba(17,74,69,.55), 0 18px 36px -24px rgba(12,28,33,.35); transition: transform 400ms var(--ease-out, ease), box-shadow 400ms; }
+  .aaas-win:hover, .aaas-win:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--qw-teal-500, #29A59A), 0 60px 100px -40px rgba(17,74,69,.6); }
+  .aaas-win:focus-visible { outline: 3px solid var(--qw-teal-500, #29A59A); outline-offset: 4px; }
+  .aaas-win__bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #EEF3F2; border-bottom: 1px solid rgba(34,43,55,.08); }
+  .aaas-win__dots { display: flex; gap: 6px; flex: none; }
+  .aaas-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #F26D5B; }
+  .aaas-win__dots i:nth-child(2) { background: #F2B533; }
+  .aaas-win__dots i:nth-child(3) { background: #2CAF81; }
+  .aaas-win__url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 12px; border-radius: 999px; background: #fff; font: 600 var(--fs-xs)/1.2 var(--font-body, inherit); color: #4A5866; }
+  .aaas-win__view { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+  @media (min-width: 1024px) { .aaas-win__view { aspect-ratio: 5 / 6; } }
+  .aaas-win__view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: object-position 9s linear; }
+  .aaas-win:hover .aaas-win__view img, .aaas-win:focus-visible .aaas-win__view img { object-position: 50% 100%; }
+  .aaas-win__hint { position: absolute; right: 14px; bottom: 14px; display: inline-flex; gap: 8px; align-items: center; padding: .7em 1.1em; border-radius: 999px; background: #0C1C21; color: #fff; font: 700 var(--fs-sm)/1 var(--font-display); box-shadow: 0 12px 24px -12px rgba(0,0,0,.6); }
+  .aaas-win__hint :global(svg) { width: 16px; height: 16px; }
+  /* Touch screens have no hover: the capture drifts slowly down and back instead. */
+  @media (hover: none) and (prefers-reduced-motion: no-preference) { .aaas-win__view img { animation: aaas-drift 28s ease-in-out 1s infinite alternate; } }
+  @keyframes aaas-drift { from { object-position: 50% 0; } to { object-position: 50% 100%; } }
+  @media (max-width: 599px) { .aaas-win__hint { right: 10px; bottom: 10px; font-size: var(--fs-xs); padding: .6em .9em; } }
+  @media (prefers-reduced-motion: reduce) { .aaas-win, .aaas-win__view img { transition: none; animation: none; } }
   @media (max-width: 1023px) { .aaas__visual { order: 2; } }
-
-  /* ---------- NAVY AWARD CALLOUT (2 Dec 2026) ---------- */
-  .navy-sec { padding-block: 0 var(--space-12); }
-  .navy { position: relative; display: grid; gap: var(--space-5); align-items: center; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); border-radius: 28px; color: #fff; text-decoration: none;
-    background: radial-gradient(60% 120% at 0% 0%, rgba(95,214,179,.28), transparent 60%), linear-gradient(120deg, #0C1C21 0%, #114A45 60%, #1D8C7F 100%);
-    box-shadow: 0 0 0 1px rgba(95,214,179,.35), 0 40px 80px -40px rgba(12,28,33,.8); transition: transform 300ms; }
-  .navy:hover { transform: translateY(-3px); }
-  @media (min-width: 900px) { .navy { grid-template-columns: auto 1fr auto; gap: var(--space-8); } }
-  .navy__star { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(140deg, #FFE08A, #F2B533); color: #5C3D00; box-shadow: 0 0 0 8px rgba(242,181,51,.18), 0 16px 30px -12px rgba(242,181,51,.7); }
-  .navy__star :global(svg) { width: 44px; height: 44px; fill: currentColor; stroke-width: 1.2; }
-  .navy__copy { display: grid; gap: var(--space-2); }
-  .navy__eyebrow { font: 800 var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: #FFE08A; }
-  .navy__title { font: 800 clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
-  .navy__text { font-size: var(--fs-md); color: rgba(255,255,255,.86); max-width: 46rem; }
-  .navy__verify { display: block; width: fit-content; margin-top: var(--space-2); padding: .1em .45em; border-radius: 6px; background: #FFF4D6; color: #7A5300; font-size: var(--fs-sm); }
-  .navy__photo img { display: block; width: 220px; height: 150px; object-fit: cover; border-radius: 18px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.7); }
-  .navy__cta { display: inline-flex; gap: 8px; align-items: center; font: 700 var(--fs-sm)/1 var(--font-display); color: #A6EEDD; text-decoration: none; }
-  .navy__cta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .navy__cta:hover { text-decoration: underline; }
-  .navy__copy :global(.claim-ref), .navy__copy :global(a) { position: relative; z-index: 1; }
-  .navy__cta :global(svg) { width: 16px; height: 16px; }
-  @media (min-width: 900px) { .navy__cta { position: absolute; right: clamp(1.25rem, 1rem + 1.5vw, 2rem); bottom: 12px; } .navy { padding-bottom: 2.75rem; } }
-  @media (max-width: 899px) { .navy__photo img { width: 100%; height: auto; aspect-ratio: 16 / 9; } }
 
   /* ---------- TESTIMONIALS ---------- */
   .testi-sec { overflow: hidden; }
@@ -656,18 +651,37 @@ const featuredCases = [
   .awards li { position: relative; }
   .awards img { width: clamp(84px, 6vw + 40px, 120px); height: auto; display: block; }
   .award-txt a { display: inline-flex; align-items: center; gap: 10px; padding: .9em 1.5em; border-radius: 999px; background: var(--qw-mint-50); border: 1px solid rgba(41,165,154,.3); color: var(--qw-slate-900); text-decoration: none; font: 700 var(--fs-md)/1.2 var(--font-display); }
-  .award-txt--navy a { background: #0C1C21; border-color: #0C1C21; color: #fff; text-align: left; }
-  .award-txt--navy a :global(svg) { width: 26px; height: 26px; fill: #F2B533; color: #F2B533; flex: none; }
-  .award-txt--navy small { display: block; font: 600 var(--fs-xs)/1.3 var(--font-body, inherit); color: rgba(255,255,255,.8); }
+  /* Navy prize glass panel (4 Dec 2026): frosted window over soft mint and gold light, capability-statement strip. */
+  .badges-sec { position: relative; overflow: hidden; }
+  .badges-sec::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(40% 60% at 12% 20%, rgba(95,214,179,.30), transparent 70%), radial-gradient(35% 55% at 88% 30%, rgba(242,210,124,.42), transparent 70%), radial-gradient(50% 50% at 50% 100%, rgba(41,165,154,.14), transparent 70%); }
+  .badges-sec > .container { position: relative; }
+  .prize { display: grid; gap: clamp(1rem, .6rem + 1.5vw, 2rem); align-items: center; margin: 0 auto var(--space-8); max-width: 1080px; padding: clamp(.75rem, .5rem + 1vw, 1.25rem);
+    border-radius: 28px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(242,210,124,.55), 0 40px 80px -40px rgba(12,28,33,.45); }
+  @media (min-width: 860px) { .prize { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+  .prize__photo { margin: 0; border-radius: 20px; overflow: hidden; background: #0C1C21; box-shadow: 0 20px 40px -24px rgba(12,28,33,.6); }
+  .prize__photo img { display: block; width: 100%; height: auto; aspect-ratio: 1168 / 1200; }
+  .prize__body { display: grid; gap: var(--space-5); padding: clamp(.25rem, 0rem + 1vw, 1rem); }
+  .prize__strip { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 14px; background: #fdf6e3; border: 1.5px solid #f2d27c; }
+  .prize__mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fbe8b3; color: #6b4e00; }
+  .prize__mark :global(svg) { width: 26px; height: 26px; }
+  .prize__title { margin: 0; font: 800 clamp(.8rem, .74rem + .3vw, .95rem)/1.35 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: #6b4e00; }
+  .prize__sub { margin: 4px 0 0; font-size: var(--fs-sm); color: #2b3440; }
+  .prize__facts { margin: 0; display: grid; gap: var(--space-3); }
+  @media (min-width: 560px) { .prize__facts { grid-template-columns: 1fr 1fr; } }
+  .prize__facts > div { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1px solid rgba(34,43,55,.08); }
+  .prize__facts dt { font: 800 var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--qw-teal-800); }
+  .prize__facts dd { margin: 4px 0 0; font: 600 var(--fs-sm)/1.45 var(--font-body, inherit); color: var(--qw-slate-900); }
+  .prize__verify { margin: 0; padding: .4em .7em; border-radius: 8px; background: #FFF4D6; color: #7A5300; font-size: var(--fs-sm); }
+  .prize__cta { justify-self: start; display: inline-flex; gap: 8px; align-items: center; padding: .8em 1.3em; border-radius: 999px; background: #0C1C21; color: #fff; text-decoration: none; font: 700 var(--fs-sm)/1 var(--font-display); }
+  .prize__cta:hover { background: var(--qw-teal-800); }
+  .prize__cta :global(svg) { width: 16px; height: 16px; }
   .award__brand { font: 900 1.2rem/1 var(--font-display); letter-spacing: -0.02em; }
 
   /* ---------- CLIENTS ---------- */
   .clients-more { text-align: center; margin-top: var(--space-8); }
   .clients-sec { overflow: hidden; }
-  .logo-opt { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); margin: 0 auto var(--space-6); padding: 6px; width: fit-content; border-radius: 999px; background: #FFF8E6; border: 1px dashed #D9A93B; font: 700 var(--fs-xs)/1 var(--font-display); color: #5C4100; }
-  .logo-opt span { padding-inline: var(--space-3); }
-  .logo-opt button { border: 0; border-radius: 999px; padding: .6em 1em; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-  .logo-opt button[aria-pressed="true"] { background: var(--qw-slate-900); color: #fff; }
 
   /* ---------- RESULTS: photo cards with glass captions ---------- */
   .results { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }

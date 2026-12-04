@@ -105,6 +105,12 @@ export const peopleImagery: PeopleImage[] = [
   // Stock models, NOT QualityWorks staff or clients. Placeholders until commissioned photography exists (docs/17 §6).
   // Homepage hero + Why QualityWorks (26 Nov 2026): AI-generated portraits supplied by the project lead, matching
   // the agreed buyer criteria. Generated images, not real people; not QualityWorks staff or clients.
+  // Homepage hero (4 Dec 2026): the hero photo published on the live qualityworkscg.com homepage
+  // (wp-content/uploads/background-home-hero.jpg, retrieved 4 Dec 2026). A casually dressed man and a Black woman at a
+  // screen, matching Stacy Kirk's 2 Dec description ("the man we have ... and then maybe like a black woman").
+  { id: 'hero-live', widths: [800, 1600, 1920], ratio: 1920 / 1090, focus: '72% 30%',
+    alt: 'Two colleagues smile as they look at code on a monitor together',
+    sourceUrl: 'https://qualityworkscg.com/wp-content/uploads/background-home-hero.jpg', licence: 'live-site-asset-unconfirmed' },
   // Homepage hero (Stacy Kirk, 2 Dec 2026 walkthrough: approachable and diverse, casually dressed, not suit-heavy).
   // Stock photo by Mizuno K on Pexels (Pexels licence). Models are stock models, never presented as staff or clients.
   { id: 'hero-pair', widths: [800, 1600], ratio: 4000 / 4600, focus: '50% 30%',

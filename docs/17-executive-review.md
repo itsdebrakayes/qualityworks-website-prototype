@@ -149,3 +149,22 @@ Source: Zoom transcript of 2 Dec 2026, 15:02 (machine-generated, not speaker-lab
 9. **Pop-out.** Stacy's approval of the pop-out preview before it is rolled out to every card (the other cards need a public case study or approved copy).
 10. **Posture elsewhere.** The navigation and footer ("Cyber Risk Management (Posture)") and the Security Testing, Data Quality and AI Governance service copy still mention Posture. Confirm before removing.
 11. **Hero photo.** Confirm the Pexels licence is acceptable for the homepage hero, or supply a preferred licensed or generated image.
+
+## 10. Corrections of 4 December 2026 (applied the same day, not deployed)
+
+Feedback from the project lead after reviewing the section 9 preview.
+
+| # | Correction | What changed |
+|---|---|---|
+| 1 | Hero picture and gradient | The 2 Dec hero used a Pexels stock photo, not the live site's hero. The homepage now uses the live site's own hero photo (`background-home-hero.jpg`, the two colleagues at a monitor), stored as `hero-live` in `peopleImagery.ts`. The original full-bleed layout and the original teal gradient are restored exactly. The eyebrow and lede copy from 2 Dec are kept. The Pexels `hero-pair` files remain in `public/people/` but are unused. |
+| 2 | Navy prize position | The Navy callout under the stats is removed. The prize now heads the badges section, above the Clutch badges, as a glass panel: the full, uncropped photo of Stacy receiving the prize, with a break-down styled after the capability statement's Navy strip (cream, gold border, medal mark, uppercase title). Facts: $75,000 first prize; run by PEO MLB with Palmetto Tech Bridge; presented at the Eastern Defense Summit, Charleston, South Carolina; judges cited the requirements-to-test-cases automation. All are from our 27 Apr 2026 announcement (claim C10). No "AIAT" and no "contract awarded". The 39-proposals count stays review-only. The small Navy pill in the badge row is removed. |
+| 3 | Agents as a Service visual | The orbit graphic is removed. The section now shows a browser window with a capture of the prototype's /products/agents-as-a-service/ page (`public/media/aaas-page-preview.webp`). It scrolls on hover (desktop) or drifts slowly (touch screens), and the whole window opens the page. Recapture the image whenever that page changes. |
+| 4 | Who we help | The scrolling strip is kept. The logo-wall option and the review switch are removed from the homepage (`ClientLogos` still supports `variant="grid"`). |
+| 5 | Mobile navigation | In the mobile menu each section name is now a link to its overview page (for example "Solutions" goes straight to /services/), and a separate chevron opens the list of links, matching the desktop rule. The generic "All ..." overview links inside the drawer are no longer needed and were removed. |
+
+### 10.1 Still open from section 9.3
+
+- Item 7 (logo option) is settled: the scrolling strip.
+- Item 11 (hero photo licence) changes: confirm the live-site hero photo's licence covers the new site. Its source is not recorded in our files.
+- Item 4 (Navy wording) now covers the panel's break-down as well.
+- Everything else in 9.3 is unchanged.

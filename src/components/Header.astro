@@ -156,14 +156,19 @@ const isCurrent = (href: string) => norm(href) === cur;
       <ul class="drawer__list">
         {primaryNav.map((item) => (
           <li class:list={['drawer__item', { 'is-active': isActive(cur, item) }]}>
-            {/* Accordion button: aria-expanded is server-rendered "true" for the active section, toggled by the script. */}
-            <button type="button" class="drawer__trigger" aria-expanded={isActive(cur, item) ? 'true' : 'false'} aria-controls={`m-${item.id}`} data-accordion-trigger>
-              <span>{item.label}</span><Icon name="chevron" />
-            </button>
+            {/* Row = label LINK + chevron BUTTON, the same split as the desktop bar (task 22). Tapping the label goes
+                straight to the section overview (4 Dec 2026: "on the mobile version, I should be able to click
+                solutions and it just goes straight into solutions"); the chevron opens the accordion. aria-expanded
+                is server-rendered "true" for the active section and toggled by the script. */}
+            <div class="drawer__row">
+              {item.href
+                ? <a class="drawer__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}><span>{item.label}</span></a>
+                : <span class="drawer__link"><span>{item.label}</span></span>}
+              <button type="button" class="drawer__trigger" aria-expanded={isActive(cur, item) ? 'true' : 'false'} aria-controls={`m-${item.id}`} data-accordion-trigger>
+                <Icon name="chevron" /><span class="visually-hidden">{item.label} links</span>
+              </button>
+            </div>
             <div id={`m-${item.id}`} class="drawer__panel" hidden={!isActive(cur, item)}>
-              {/* Overview link only when the section's landing page is not already listed by name (e.g. Results = Case Studies). */}
-              {/* Review round 1, finding C4: the drawer lists every group link by name, so a generic overview link would duplicate one. */}
-              {item.href && !item.groups?.some((g) => g.links.some((l) => l.href === item.href)) && <a class="drawer__overview" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>All {item.label.toLowerCase()}</a>}
               {item.groups?.map((g) => (
                 <div class="drawer__group">
                   <p class="drawer__heading">{g.heading}</p>
@@ -305,22 +310,24 @@ const isCurrent = (href: string) => norm(href) === cur;
   /* Drawer wordmark: the supplied white reversed wordmark, sized like the header logo (guide minimum 120px). */
   .drawer__logo img { width: 150px; height: auto; }
   /* Menu link labels use the display face like the rest of the navigation; descriptions stay in the body face. */
-  .mega__label, .drawer__group a, .drawer__overview { font-family: var(--font-display); }
+  .mega__label, .drawer__group a { font-family: var(--font-display); }
   .drawer__top { display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-5); border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; background: var(--qw-slate-900); z-index: 1; }
   /* Close button: 44x44px touch target. */
   .drawer__close { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.35); background: none; color: #fff; cursor: pointer; }
   .drawer__list { list-style: none; margin: 0; padding: var(--space-2) var(--space-5); }
   .drawer__item { border-bottom: 1px solid rgba(255,255,255,0.1); }
-  /* Accordion trigger: full-width 56px row. */
-  .drawer__trigger { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 56px; background: none; border: 0; color: #fff; font: var(--fw-semibold) var(--fs-md)/1.2 var(--font-display); cursor: pointer; text-align: left; padding: 0; }
+  /* Row: the label link fills the row (56px tall); the chevron button is a 56x56 touch target on the right. */
+  .drawer__row { display: flex; align-items: stretch; }
+  .drawer__link { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 56px; color: #fff; text-decoration: none; font: var(--fw-semibold) var(--fs-md)/1.2 var(--font-display); }
+  @media (hover: hover) { .drawer__link:hover { color: var(--qw-green-500); } }
+  .drawer__trigger { flex: none; width: 56px; display: grid; place-items: center; min-height: 56px; margin-right: -12px; background: none; border: 0; border-left: 1px solid rgba(255,255,255,0.1); color: #fff; cursor: pointer; padding: 0; }
   /* Active section: a 3px logo-green underline under its label (inset box-shadow, so no layout shift). */
-  .drawer__item.is-active > .drawer__trigger span { box-shadow: inset 0 -3px 0 var(--qw-green-500); }
+  .drawer__item.is-active .drawer__link span { box-shadow: inset 0 -3px 0 var(--qw-green-500); }
   .drawer__trigger :global(svg) { transition: transform var(--dur-base); }
   .drawer__trigger[aria-expanded="true"] :global(svg) { transform: rotate(180deg); }
   .drawer__panel { padding: 0 0 var(--space-5); }
   /* Defensive: keep collapsed panels hidden whatever display rules apply. */
   .drawer__panel[hidden] { display: none; }
-  .drawer__overview { display: inline-block; margin-bottom: var(--space-3); color: var(--qw-teal-500); font-weight: var(--fw-semibold); }
   /* Group headings read as proper section headings (project lead, 25 Nov 2026): same display font as the
      links, bolder and larger, with a short brand accent bar, a divider above and space around the group. */
   .drawer__heading { display: flex; align-items: center; gap: 10px; font: 800 var(--fs-md)/1.25 var(--font-display); letter-spacing: -0.01em; text-transform: none; color: var(--qw-white); margin: 0 0 var(--space-2); }
@@ -333,7 +340,7 @@ const isCurrent = (href: string) => norm(href) === cur;
   .drawer__group a { display: flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--qw-ink-1); text-decoration: none; font-size: var(--fs-base); }
   .drawer__group a :global(svg) { width: 14px; height: 14px; opacity: 0.7; }
   /* Current page: logo green AND bold, so it does not rely on colour alone. */
-  .drawer__group a[aria-current="page"], .drawer__overview[aria-current="page"] { color: var(--qw-green-500); font-weight: var(--fw-bold); }
+  .drawer__group a[aria-current="page"] { color: var(--qw-green-500); font-weight: var(--fw-bold); }
   /* CTA pinned to the bottom of the drawer (margin-top auto in the flex column); full-width button. */
   .drawer__cta { padding: var(--space-6) var(--space-5) var(--space-10); margin-top: auto; }
   .drawer__cta :global(.btn) { width: 100%; }
