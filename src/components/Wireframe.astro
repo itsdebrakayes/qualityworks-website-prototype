@@ -6,13 +6,13 @@ import { RELEASE } from '../lib/release';
  * What: a dashed, hatched box saying "Wireframe · decision needed", with the module title, who must
  * decide, and what they must decide. Extra explanation can go in the default slot.
  *
- * Why: some modules (for example the PRISM dimension list and the About us leadership profiles) cannot be written until
+ * Why: some modules (for example the About us leadership profiles) cannot be written until
  * an owner supplies content or makes a decision. Showing a deliberately rough wireframe, instead of
  * invented copy, keeps the prototype honest and makes the open decision visible to reviewers.
  *
  * Props: title, decision, owner.
  *
- * Used by: pages/about-us/index.astro, pages/products/prism.astro and pages/design-system/index.astro.
+ * Used by: pages/design-system/index.astro (demo). Since 7 Dec 2026 no content page uses it.
  *
  * Review/release behaviour: the wireframe renders in BOTH builds (a missing module is a real gap, not a
  * review annotation). In the release build it carries `data-release-blocker="content-missing: <title>"`,

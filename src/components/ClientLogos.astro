@@ -9,6 +9,9 @@
  *                     list is rendered twice only so the loop is seamless; the copy is aria-hidden, and the row is
  *                     wider than the screen so the same logo is never visible twice at once. Pauses on hover;
  *                     reduced motion shows a static wrapped wall.
+ * Even sizing (7 Dec 2026): the logo files were trimmed of their built-in padding, and each logo is drawn at the
+ * same AREA (not the same width), using its `ratio` from clients.ts. A wide wordmark such as Equinox then reads
+ * as heavy as a stacked mark such as A-MAN instead of shrinking to a thin line.
  * Logo-use approval for the new site is still to be confirmed (docs/17 §6).
  */
 import { clientsByRecognition as list } from '../data/clients';
@@ -16,11 +19,15 @@ interface Props { variant: 'grid' | 'marquee' }
 const { variant } = Astro.props;
 const half = Math.ceil(list.length / 2);
 const rows = [list.slice(0, half), list.slice(half)];
+// Equal-area sizing: width = sqrt(AREA x ratio). AREA is in CSS px squared; CSS max-width/max-height still clamp
+// the result to the tile, so very tall or very wide marks never overflow.
+const AREA = 4200;
+const lw = (r?: number) => `--lw:${Math.round(Math.sqrt(AREA * (r ?? 2)))}px`;
 ---
 {variant === 'grid' ? (
   <ul class="cl-grid" aria-label="Clients we have worked with">
     {list.map((c) => (
-      <li class="cl-grid__cell" title={`${c.name} · ${c.industry}`}><img src={c.logo} alt={c.name} loading="lazy" /></li>
+      <li class="cl-grid__cell" title={`${c.name} · ${c.industry}`}><img src={c.logo} alt={c.name} loading="lazy" style={lw(c.ratio)} /></li>
     ))}
   </ul>
 ) : (
@@ -28,8 +35,8 @@ const rows = [list.slice(0, half), list.slice(half)];
     {rows.map((r, ri) => (
       <div class:list={['cl-mq__row', { 'cl-mq__row--rev': ri === 1 }]}>
         <ul class="cl-mq__track">
-          {r.map((c) => <li class="cl-mq__item" title={`${c.name} · ${c.industry}`}><img src={c.logo} alt={c.name} loading="lazy" /></li>)}
-          {r.map((c) => <li class="cl-mq__item cl-mq__dup" aria-hidden="true"><img src={c.logo} alt="" loading="lazy" /></li>)}
+          {r.map((c) => <li class="cl-mq__item" title={`${c.name} · ${c.industry}`}><img src={c.logo} alt={c.name} loading="lazy" style={lw(c.ratio)} /></li>)}
+          {r.map((c) => <li class="cl-mq__item cl-mq__dup" aria-hidden="true"><img src={c.logo} alt="" loading="lazy" style={lw(c.ratio)} /></li>)}
         </ul>
       </div>
     ))}
@@ -42,7 +49,7 @@ const rows = [list.slice(0, half), list.slice(half)];
   @media (min-width: 1024px) { .cl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .cl-grid__cell { display: flex; align-items: center; justify-content: center; min-width: 0; height: clamp(96px, 7vw + 40px, 140px); padding: 22px 26px; background: #fff; transition: background 250ms; }
   .cl-grid__cell:hover { background: var(--qw-mint-50); }
-  .cl-grid__cell img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transition: transform 250ms; }
+  .cl-grid__cell img { display: block; max-width: 100%; max-height: 100%; width: var(--lw, auto); height: auto; object-fit: contain; transition: transform 250ms; }
   .cl-grid__cell:hover img { transform: scale(1.06); }
 
   /* Option B: scrolling strip, full-bleed with soft fade at both edges. */
@@ -53,7 +60,7 @@ const rows = [list.slice(0, half), list.slice(half)];
   .cl-mq:hover .cl-mq__track { animation-play-state: paused; }
   @keyframes cl-mq { from { transform: translateX(0); } to { transform: translateX(calc(-50% - var(--space-4) / 2)); } }
   .cl-mq__item { flex: none; display: flex; align-items: center; justify-content: center; width: clamp(170px, 14vw, 230px); aspect-ratio: 16 / 9; padding: 22px 30px; border-radius: 18px; background: #fff; border: 1px solid rgba(34,43,55,.08); box-shadow: 0 12px 30px -20px rgba(17,74,69,.45); }
-  .cl-mq__item img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .cl-mq__item img { display: block; max-width: 100%; max-height: 100%; width: var(--lw, auto); height: auto; object-fit: contain; }
   @media (prefers-reduced-motion: reduce) {
     .cl-mq { width: auto; margin-left: 0; -webkit-mask-image: none; mask-image: none; }
     .cl-mq__track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }

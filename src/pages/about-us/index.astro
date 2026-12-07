@@ -64,10 +64,11 @@ const storyA = peopleImage('exec-boardroom');
         <h2 id="story-title" class="display-sm">Our <span class="mark">story</span></h2>
         <p class="lede">Founded in 2010, QualityWorks is a Black-owned, woman-led software solutions firm<ClaimRef id="C14" /> focused on enabling companies to build higher-quality software, create future-ready teams and accelerate software delivery.</p>
         <p>The company has grown to serve clients in the US, UK, Latin America and the Caribbean<ClaimRef id="C15" />. Our vision is to deliver next-level digital solutions through innovations in testing and quality-driven development. At our core, we are an innovation company committed to revolutionizing how the world efficiently and collaboratively builds quality software.</p>
+        {/* 7 Dec 2026: the Kingston nearshore fact is removed (Janique: Stacy did not want it shown; Stacy, 24 Nov:
+            "LA/Kingston doesn't help"). */}
         <dl class="facts">
           <div><dt>Founded</dt><dd>2010</dd></div>
           <div><dt>Headquarters</dt><dd>Los Angeles, CA</dd></div>
-          <div><dt>Nearshore</dt><dd>Kingston, Jamaica</dd></div>
         </dl>
         <ul class="regions" aria-label="Regions we serve">
           {['US', 'UK', 'Latin America', 'Caribbean'].map((r) => <li><Icon name="globe" />{r}</li>)}

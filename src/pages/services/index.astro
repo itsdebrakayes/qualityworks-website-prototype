@@ -60,13 +60,17 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Solutions' }];
 const guide = [
   ['Releases are slow because regression testing is manual', 'Test Automation', '/services/test-automation/'],
   ['We need more testing capacity without hiring', 'Managed AI Test Squad', '/services/ai-test-squad/'],
-  ['We don’t know where our QA process is weakest', 'Maturity Assessments', '/maturity-assessments/'],
+  ['Our product works, but it is slow, insecure or hard to use', 'Non-Functional Testing', '/services/non-functional-testing/'],
   ['We need a new web or mobile product built', 'Custom Software Development', '/services/custom-software-development/'],
   ['We need senior technical leadership, part-time', 'Tech Advisory / Fractional CTO', '/services/technology-advisory-partnership/'],
   ['We want AI agents designed around our own processes', 'AI & Agentic Business Solutions', '/services/ai-service/'],
   ['We want a ready-made AI agent for a common task', 'Agents as a Service (product)', '/products/agents-as-a-service/'],
   ['We need a whole delivery team, managed for us', 'Dedicated Teams', '/engagement-models/dedicated-teams/'],
 ];
+// Each card is coloured by the practice it leads to (7 Dec 2026, Janique: "everything kind of blends into one").
+// Agents as a Service is a product, so it takes the AI practice's colour.
+const toneOf = (href: string) => (byPath(href)?.pathway ?? 'ai') as 'quality' | 'build' | 'ai';
+const practiceLabel = (t: string) => pathways.find((x) => x.id === t)?.label ?? '';
 // Quick-guide photo (30 Nov 2026: "bring in that human first part"): the spare from the supplied AI set.
 const guidePhoto = peopleImage('px-5668858');
 ---
@@ -91,7 +95,7 @@ const guidePhoto = peopleImage('px-5668858');
 
   {/* Quick guide (redesigned 30 Nov 2026): heading on top, then a people photo beside eight problem cards. Each card
       is one link: the buyer's problem in their words, then the service to start with. */}
-  <section class="section" aria-labelledby="guide-title">
+  <section class="section surface-mint guide-sec" aria-labelledby="guide-title">
     <div class="container">
       <SectionHeading eyebrow="Quick guide" title="Which service fits your problem?" lede="Find the sentence that sounds like you, then follow it to the right starting point." id="guide-title" />
       <div class="guide">
@@ -101,7 +105,8 @@ const guidePhoto = peopleImage('px-5668858');
         </figure>
         <ul class="guide__cards" data-reveal-stagger>
           {guide.map(([p, n, h]) => (
-            <li class="guide__card" data-reveal="up">
+            <li class:list={['guide__card', `guide__card--${toneOf(h)}`]} data-reveal="up">
+              <p class="guide__practice">{practiceLabel(toneOf(h))}</p>
               <p class="guide__problem">“{p}”</p>
               {/* Split footer (1 Dec 2026): "Start with" always on its own line, the service name always below it. */}
               <a class="guide__link" href={h}><span class="guide__start">Start with</span><span class="guide__name">{n}</span><span class="guide__go" aria-hidden="true"><Icon name="arrow" /></span></a>
@@ -176,12 +181,19 @@ const guidePhoto = peopleImage('px-5668858');
   .guide__photo figcaption { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(10,24,29,.82); color: #fff; font-size: var(--fs-sm); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .guide__photo figcaption a { color: #7FDCC9; font-weight: var(--fw-bold); }
   .guide__cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
-  .guide__card { position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
-    background: linear-gradient(160deg, rgba(41,165,154,.16) 0%, rgba(255,255,255,.96) 70%); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 18px 40px -22px rgba(17,74,69,.4), inset 0 1px 0 #fff; }
-  .guide__problem { margin: 0; flex: 1; padding: var(--space-5) var(--space-5) var(--space-4); color: var(--qw-slate-900); font-weight: var(--fw-medium); line-height: 1.45; }
+  /* 7 Dec 2026: cards are solid white on the mint section, each with a practice colour (edge bar, label, footer band)
+     so neighbouring cards no longer blend together. */
+  .guide__card { --tint: 41,165,154; --tint-ink: #18625C; position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+    background: #fff; border: 1px solid rgba(34,43,55,.08); box-shadow: inset 5px 0 0 rgb(var(--tint)), 0 18px 40px -24px rgba(17,74,69,.45);
+    transition: transform .25s var(--ease-out), box-shadow .25s; }
+  .guide__card--build { --tint: 44,175,129; --tint-ink: #17694C; }
+  .guide__card--ai { --tint: 54,65,79; --tint-ink: #222B37; }
+  .guide__card:hover { transform: translateY(-3px); box-shadow: inset 5px 0 0 rgb(var(--tint)), 0 26px 50px -24px rgba(17,74,69,.55); }
+  .guide__practice { margin: 0; padding: var(--space-4) var(--space-5) 0 calc(var(--space-5) + 4px); font: var(--fw-bold) var(--fs-xs)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--tint-ink); }
+  .guide__problem { margin: 0; flex: 1; padding: var(--space-2) var(--space-5) var(--space-4) calc(var(--space-5) + 4px); color: var(--qw-slate-900); font: var(--fw-semibold) var(--fs-md)/1.4 var(--font-display); }
   /* Footer band: a hairline and a slightly deeper tint set "Start with" apart from the problem above. */
   .guide__link { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "start go" "name go"; align-items: center; column-gap: var(--space-3); row-gap: 2px;
-    padding: var(--space-3) var(--space-5) var(--space-4); border-top: 1px solid rgba(41,165,154,.22); background: rgba(41,165,154,.08); text-decoration: none; color: #18625C; }
+    padding: var(--space-3) var(--space-5) var(--space-4); border-top: 1px solid rgba(var(--tint),.22); background: rgba(var(--tint),.1); text-decoration: none; color: var(--tint-ink); padding-left: calc(var(--space-5) + 4px); }
   .guide__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .guide__start { grid-area: start; white-space: nowrap; font: var(--fw-bold) var(--fs-xs)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); }
   .guide__name { grid-area: name; font: var(--fw-bold) var(--fs-sm)/1.3 var(--font-display); }

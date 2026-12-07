@@ -42,10 +42,12 @@ const { steps } = Astro.props;
   ))}
 </ol>
 <style>
-  .steps { --p: 1; --fill: clamp(0, calc((var(--p) - 0.15) * 2.2), 1); list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); position: relative; }
+  .steps { --p: 1; --fill: clamp(0, calc((var(--p) - 0.15) * 2.2), 1); list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); position: relative; isolation: isolate; }
   :global(html.js-motion:not(.reduced-motion)) .steps { --p: 0; }
   /* Track + fill */
-  .steps::before, .steps::after { content: ""; position: absolute; border-radius: 4px; }
+  /* The line sits BEHIND the steps (7 Dec 2026, Janique: "progress line overlapping with the text"). Reveal
+     animations give each step its own stacking context, so the node's z-index alone could not lift it above the line. */
+  .steps::before, .steps::after { content: ""; position: absolute; border-radius: 4px; z-index: 0; }
   .steps::before { background: color-mix(in srgb, var(--qw-teal-500) 25%, transparent); }
   .steps::after { background: var(--qw-teal-500); }
   .surface-teal .steps::before, .surface-green .steps::before { background: color-mix(in srgb, var(--qw-slate-900) 20%, transparent); }
@@ -53,7 +55,7 @@ const { steps } = Astro.props;
   /* Vertical (phones/tablets) */
   .steps::before, .steps::after { left: 27px; top: 28px; bottom: 28px; width: 4px; }
   .steps::after { bottom: auto; height: calc((100% - 56px) * var(--fill)); }
-  .steps__item { position: relative; display: grid; grid-template-columns: 58px 1fr; gap: var(--space-5); align-items: start; }
+  .steps__item { position: relative; z-index: 1; display: grid; grid-template-columns: 58px 1fr; gap: var(--space-5); align-items: start; }
   .steps__node { position: relative; z-index: 1; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--qw-white); color: var(--qw-slate-900); border: 3px solid var(--qw-teal-500); font: var(--fw-black) var(--fs-sm)/1 var(--font-display); transition: background 400ms, color 400ms, transform 400ms var(--ease-out); }
   /* A node is "lit" once the fill has passed its position in the sequence. */
   .steps__item .steps__node { --lit: clamp(0, calc((var(--fill) * var(--n) - var(--k)) * 4), 1); background: color-mix(in srgb, var(--qw-teal-500) calc(var(--lit) * 100%), var(--qw-white)); transform: scale(calc(0.9 + var(--lit) * 0.1)); }

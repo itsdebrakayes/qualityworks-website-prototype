@@ -1,106 +1,231 @@
 ---
 /**
- * PRISM™ (proposed page). Only the homepage teaser content is confirmed. Every other module is a
- * labelled wireframe naming the decision the product owner must make. The layout is final-ready:
- * approved content drops into the same sections without a rebuild.
+ * PRISM™ (proposed page). Rebuilt on 7 Dec 2026 from the company's own whitepaper, "Testing AI Reasoning Models:
+ * A Structured Approach to Measuring AI Output Quality" (QualityWorks AI Testing Division, 2026, 11 pages), which
+ * Janique had shared in Slack and the project lead uploaded to this session. Her comments on this page asked for
+ * the "10 dimensions" and "What a PRISM report looks like" to be filled from it. Every fact on this page comes from
+ * that whitepaper or the live homepage teaser; nothing else is added.
  * Primary persona: Enterprise CTO / AI lead. Secondary: QA Director, public-sector technology lead.
  *
- * URL: /products/prism/. Marked "(proposed)" in the docs/03 page map: not in the live sitemap, needs QM-41.
- * Persona / CTA (docs/03-page-map-personas.md §2, "PRISM™" row): primary A / AI lead; secondary B, C.
- *   Core question: "How do we know AI outputs are good enough?" Proof required: whitepaper and sample
- *   scorecard (both missing). Primary CTA: "Ask about PRISM" (to /contact-us/). Required data:
- *   product-owner content (missing).
- * What, top to bottom: bright teal hero with a white grading-scale card (A+ to F, animated tiles); an info Alert stating what is
- *   confirmed vs not; "What it is" with the five topic areas; four Wireframe modules (dimension list, how a
- *   score is produced, sample report, who it is for / how to engage); a whitepaper Wireframe; closing CtaBand.
- * Data: no data module for the page body. Confirmed copy (name, expansion, 10 dimensions, A+ to F grade,
- *   topic areas) is inline here, taken from the live homepage teaser; the matching product record is
- *   `prism` in src/data/products.ts (status 'awaiting-product-owner'). The 10-dimension statement is claim
- *   C17 in src/data/claims.ts.
- * SEO: inline title/description. Breadcrumbs Home > Products > PRISM™ produce BreadcrumbList JSON-LD via
- *   BaseLayout. No other JSON-LD (no Product schema until the offer is defined).
- * Review/release: each Wireframe carries `data-release-blocker` ("content-missing: {title}") in RELEASE
- *   builds, so the release gate fails while any wireframe remains. ClaimRef C17 renders in review builds only.
- *   The confirmed/not-confirmed Alert has no mode guard and shows in both builds.
+ * URL: /products/prism/. Still marked "(proposed)" in the docs/03 page map: not in the live sitemap, needs QM-41.
+ * Persona / CTA (docs/03-page-map-personas.md §2, "PRISM™" row): core question "How do we know AI outputs are good
+ *   enough?". Primary CTA: "Ask about PRISM" (to /contact-us/).
+ * What, top to bottom: teal hero with the grade card (A+ to F tiles); review-only source note; "What it is";
+ *   the ten dimensions (name, abbreviation, core question, weight, one-line definition); how a score is produced
+ *   (Self-Verification Prompting, AI-Validated AI, QualityMeter grade, CI/CD quality gate); what a report contains
+ *   plus the full 13-step QualityMeter table; the three-phase roadmap; the whitepaper card; closing CtaBand.
+ * Deliberately left out of the whitepaper: the "test maturity assessment services" sentences (that service was
+ *   discontinued on 7 Dec 2026), third-party figures (the F1 0.12 to 0.74 judge-model result, benchmark names) and
+ *   any sample score (Stacy Kirk, 2 Dec 2026: no "C+" example card).
+ * Still open (release blockers, set on the whitepaper section in RELEASE builds): how the whitepaper is delivered
+ *   (gated form or open download, Marketing) and PRISM's commercial model (service, licence or tool, Leadership).
+ *   The PDF itself is NOT in public/ until that decision is made; the button asks for it through the contact page.
+ * Data: inline. Product card: `prism` in src/data/products.ts. The 10-dimension statement is claim C17.
+ * SEO: inline title/description. Breadcrumbs produce BreadcrumbList JSON-LD via BaseLayout. No Product schema
+ *   until the offer is defined.
  * Gotchas:
- *   - Do not invent the 10 dimension names, scoring method or pricing. Each Wireframe's `decision` text
- *     names the owner decision needed; replace the Wireframe with real content once approved.
- *   - The primary CTA may change once leadership decides what PRISM is (service, licence, tool or
- *     whitepaper only); see the "Who it's for and how to engage" wireframe.
- *   - The grade colours below depend on the order of `grades`; reordering the array breaks them.
+ *   - The hero grade colours depend on the order of `grades`; reordering the array breaks them.
+ *   - `meter` is the whitepaper's QualityMeter table verbatim (ranges and meanings); keep it in sync with the PDF.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
-import Wireframe from '../../components/Wireframe.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import ClaimRef from '../../components/ClaimRef.astro';
 import Alert from '../../components/Alert.astro';
 import Icon from '../../components/Icon.astro';
+import Button from '../../components/Button.astro';
+import { RELEASE, REVIEW } from '../../lib/release';
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Products', href: '/products/' }, { label: 'PRISM™' }];
 // Five topic areas confirmed from the live homepage teaser.
 const topics = ['AI Test Strategy', 'AI-Augmented Testing', 'Generative Test Creation', 'Reasoning Model Testing', 'LLM Testing'];
 // Grading scale shown in the hero aside. Order matters: CSS colours items by position (nth-child).
 const grades = ['A+', 'A', 'B', 'C', 'D', 'F'];
+
+// Whitepaper §3: the ten dimensions, in the whitepaper's order. [abbr, name, core question, weight, definition]
+const dimensions: [string, string, string, 'High' | 'Medium', string][] = [
+  ['LFS', 'Logical Flow', 'Is the reasoning smooth, structured and coherent?', 'High', 'Premises lead to conclusions, and for reasoning models each chain-of-thought step follows from the last.'],
+  ['CS', 'Completeness', 'Did the model address everything that was asked?', 'High', 'Explicit instructions, implicit expectations and constraints, with no obvious gaps left for the user.'],
+  ['FGS', 'Factual Grounding', 'Is the output based on verifiable information?', 'High', 'Claims are supported by facts or the source material provided, not by confabulation.'],
+  ['ICS', 'Instruction Compliance', 'Did it follow all format and constraint requirements?', 'High', 'Critical when the output feeds another system: a wrong format can break a pipeline.'],
+  ['OCS', 'Output Clarity', 'Is the response easy to read and understand?', 'Medium', 'The right vocabulary for the audience, and a clear position rather than vague hedging.'],
+  ['CCS', 'Context Compression', 'Was meaning preserved when simplifying or summarizing?', 'Medium', 'Key details are kept and redundancy removed when source material is condensed.'],
+  ['RSS', 'Response Stability', 'Does quality hold consistently across repeated prompts?', 'Medium', 'Measured by sending equivalent prompts several times and checking the variance in quality.'],
+  ['RMS', 'Reasoning Magnitude', 'How deeply did the model think through the problem?', 'High', 'Multiple angles and justified steps, not a plausible answer pattern-matched with confidence.'],
+  ['QDI', 'Quality Density', 'How much substance vs. filler per sentence?', 'Medium', 'Penalises hedging, restating the question, verbose disclaimers and generic filler.'],
+  ['SPS', 'Solution Practicality', 'Is the output actionable and usable in the real world?', 'High', 'A correct, well-written answer still fails if its recommendation cannot actually be carried out.'],
+];
+
+// Whitepaper §4: how a PRISM score is produced.
+const method: { icon: string; title: string; text: string }[] = [
+  { icon: 'cycle', title: 'Self-Verification Prompting (SVP)', text: 'The model reviews its own reasoning before it answers: has it addressed every part of the question, is the logic sound, are its claims accurate for the context? Only the reviewed response is delivered.' },
+  { icon: 'agent', title: 'AI-Validated AI (AVA)', text: 'A second model acts as an independent judge. It receives the prompt, the response and a rubric built on the ten dimensions, then scores each dimension and explains its reasoning.' },
+  { icon: 'gauge', title: 'One grade on the QualityMeter', text: 'The ten dimension scores are aggregated into a percentage and a familiar letter grade from A+ to F that technical and non-technical stakeholders can both read.' },
+  { icon: 'automation', title: 'Quality gates in CI/CD', text: 'When a model version, system prompt or retrieval pipeline changes, automated PRISM evaluations can block a release that falls below the agreed grade threshold.' },
+];
+
+// Whitepaper §2.1: the PRISM QualityMeter, verbatim. [grade, range, meaning, band]
+const meter: [string, string, string, string][] = [
+  ['A+', '97–100%', 'Flawless: factually precise, context-aware, ethical, stylistically perfect', 'a'],
+  ['A', '93–96%', 'Excellent: highly accurate, nuanced; may need only minor stylistic tweaks', 'a'],
+  ['A−', '90–92%', 'Very strong: correct and relevant; small contextual gaps or tone mismatches', 'a'],
+  ['B+', '87–89%', 'Good: accurate but slightly generic or missing deeper insight; needs light editing', 'b'],
+  ['B', '83–86%', 'Above average: mostly correct but lacks precision or depth; minor framing errors', 'b'],
+  ['B−', '80–82%', 'Acceptable: understandable but shows inconsistent tone, logic or structure', 'b'],
+  ['C+', '77–79%', 'Fair: correct in parts but requires noticeable clarification or added context', 'c'],
+  ['C', '73–76%', 'Average: partially accurate; includes factual gaps or stylistic inconsistencies', 'c'],
+  ['C−', '70–72%', 'Below standard: key inaccuracies or weak alignment with prompt intent', 'c'],
+  ['D+', '67–69%', 'Poor: limited understanding; fails to meet professional expectations', 'd'],
+  ['D', '63–66%', 'Inadequate: several major errors or inappropriate tone', 'd'],
+  ['D−', '60–62%', 'Marginal: minimally relevant but largely unusable', 'd'],
+  ['F', '0–59%', 'Failed: misleading, incoherent or unsafe. Immediate rejection required', 'f'],
+];
+
+// Whitepaper §4.2 and §6: what a PRISM evaluation hands back.
+const report: { icon: string; title: string; text: string }[] = [
+  { icon: 'medal', title: 'An overall grade', text: 'The aggregate percentage and its letter on the QualityMeter, from A+ to F.' },
+  { icon: 'layers', title: 'Ten dimension scores', text: 'A score for each dimension, so you can see exactly where a response is strong and where it breaks down.' },
+  { icon: 'doc', title: 'The judge’s reasoning', text: 'For every dimension, the evaluating model explains why it gave that score.' },
+  { icon: 'data', title: 'Grade distributions over time', text: 'Across a golden set of 100 to 500 prompts, the spread of grades per dimension, with the lowest-scoring dimensions marked as the first targets for improvement.' },
+  { icon: 'shield', title: 'A quality ledger', text: 'A versioned record of grades, dimension scores and evaluation dates for each model version and configuration: the audit trail emerging rules such as the EU AI Act ask for.' },
+];
+
+// Whitepaper §6: the practical roadmap, three phases (12 steps condensed).
+const phases = [
+  { title: 'Baseline assessment', text: 'Map every prompt type your AI handles, build a golden set of 100 to 500 prompt/response pairs, run the first PRISM evaluations and find the lowest-scoring dimensions.' },
+  { title: 'Remediation and optimization', text: 'Add self-verification where scores are weakest, tune prompts, retrieval and parameters, re-run PRISM after every change, and agree a minimum grade: B+ or higher for customer-facing use.' },
+  { title: 'Continuous quality monitoring', text: 'Run PRISM as a quality gate in CI/CD, sample live responses weekly, alert on grade shifts that signal drift, and review the full task range every quarter.' },
+];
 ---
-<BaseLayout seo={{ title: 'PRISM™ AI Output Quality Standard | QualityWorks', description: 'PRISM (Performance & Reasoning Intelligence Scoring Method) is a QualityWorks framework that grades AI-generated outputs in production on an A+ to F scale.' }} breadcrumbs={crumbs}>
+<BaseLayout seo={{ title: 'PRISM™ AI Output Quality Standard | QualityWorks', description: 'PRISM (Performance & Reasoning Intelligence Scoring Method) grades AI-generated outputs across ten quality dimensions, from logical flow to solution practicality, on an A+ to F scale.' }} breadcrumbs={crumbs}>
   <PageHero tone="teal" eyebrow="PRISM™ · Performance & Reasoning Intelligence Scoring Method" title="The AI output quality standard" lede="Benchmark scores tell you how a model performs on academic tests. PRISM™ tells you how it performs on your business." breadcrumbs={crumbs} primary={{ label: 'Ask about PRISM', href: '/contact-us/' }}>
     {/* Hero aside: the A+ to F grading scale with the C17 claim annotation. */}
     <Fragment slot="aside">
       <div class="grade" aria-label="PRISM grading scale A plus to F" data-tilt="6">
-        <p class="grade__label mono">Grading scale</p>
+        <p class="grade__label mono">PRISM™ QualityMeter</p>
         <ol class="grade__scale">{grades.map((g, i) => <li style={`--k:${i}`}>{g}</li>)}</ol>
         <div class="grade__meter" aria-hidden="true"><i></i></div>
-        <p class="grade__note">A proprietary 10-dimension framework<ClaimRef id="C17" /> translates complex model behavior into a clear grade your entire team can act on.</p>
+        <p class="grade__note">Ten quality dimensions<ClaimRef id="C17" /> roll up into one letter grade your whole team can act on, from A+ (97–100%) to F (below 60%).</p>
       </div>
     </Fragment>
   </PageHero>
 
-  {/* Transparency notice: what the live site confirms and what is still missing. */}
-  <div class="container"><Alert tone="info" title="What is confirmed and what is not" class="prism-alert">
-    <p>Confirmed from the live homepage: the name, its expansion, the 10-dimension framework, the A+–F grade and five topic areas. Not found: the whitepaper file, the list of dimensions, how a score is produced, who can use PRISM and on what commercial terms. Those modules are shown as wireframes.</p>
-  </Alert></div>
+  {REVIEW && (
+    <div class="container"><Alert tone="info" title="Source of this page" class="prism-alert">
+      <p>Everything below is taken from the PRISM™ Method whitepaper (2026) that Janique shared on Slack, uploaded on 7 Dec 2026. Still to decide: whether the whitepaper is a gated or open download (Marketing), and whether PRISM is sold as a service, a licence or a tool (Leadership).</p>
+    </Alert></div>
+  )}
 
-  {/* What it is: confirmed description plus topic-area chips. */}
+  {/* What it is. */}
   <section class="section surface-white" aria-labelledby="what-title">
     <div class="container split">
       <div data-reveal><p class="eyebrow">What it is</p><h2 id="what-title" class="what-h">A structured way to evaluate AI-generated outputs in production</h2></div>
       <div>
-        <p class="lede">PRISM™ adds a layer to AI testing: instead of only testing the software around a model, it evaluates the quality of the outputs the model produces.</p>
+        <p class="lede">Just as a prism splits white light into its colours, PRISM™ splits a single AI response into its quality dimensions, showing what is working, what is not and where to intervene.</p>
+        <p>A model that scores well on a reasoning benchmark can still produce a flawed legal summary or an inaccurate financial projection. PRISM™ evaluates the responses your system actually produces, for the tasks it is actually deployed to do. It is model-agnostic, works with any LLM or reasoning model, and runs fully automated or with people in the loop.</p>
         <p>Topic areas covered:</p>
         <ul class="topics" data-reveal-stagger>{topics.map((t, i) => <li data-reveal="scale"><span class:list={['icon-badge', i % 3 === 1 && 'icon-badge--green', i % 3 === 2 && 'icon-badge--slate']} aria-hidden="true"><Icon name={['compass', 'automation', 'spark', 'gauge', 'agent'][i]} /></span>{t}</li>)}</ul>
       </div>
     </div>
   </section>
 
-  {/* Framework: placeholders until the product owner decides what to publish about the 10 dimensions. */}
+  {/* Framework: the ten dimensions from whitepaper §3. */}
   <section class="section surface-mint" aria-labelledby="dims-title">
     <div class="container">
-      <SectionHeading eyebrow="Framework" title="The 10 dimensions" id="dims-title" />
-      <div class="grid grid--2">
-        <Wireframe title="Dimension list and definitions" decision="Publish the 10 dimension names and one-line definitions, or keep them proprietary and describe them only in aggregate?" />
-        <Wireframe title="How a score is produced" decision="Describe the evaluation method (human review, automated scoring, sample sizes) at a level that is accurate but does not expose IP." />
+      <SectionHeading eyebrow="Framework" title="The 10 dimensions" lede="Each dimension targets a failure mode seen in production AI. Together they form a quality fingerprint for every response. High-weight dimensions count more towards the final grade." id="dims-title" />
+      {/* Ten cards reveal as one block: a ten-step stagger left the last cards half-faded for over a second. */}
+      <ol class="dims" data-reveal="up">
+        {dimensions.map(([abbr, name, q, w, d], i) => (
+          <li class:list={['dim', `dim--${w.toLowerCase()}`]}>
+            <div class="dim__top">
+              <span class="dim__abbr mono" aria-hidden="true">{abbr}</span>
+              <span class="dim__weight">{w} weight</span>
+            </div>
+            <h3 class="dim__name"><span class="dim__n">{String(i + 1).padStart(2, '0')}</span> {name} <span class="visually-hidden">({abbr})</span></h3>
+            <p class="dim__q">{q}</p>
+            <p class="dim__d">{d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {/* Method: whitepaper §4. */}
+  <section class="section surface-white" aria-labelledby="how-title">
+    <div class="container">
+      <SectionHeading eyebrow="Method" title="How a score is produced" lede="Two mechanisms work together: the model checks itself before it answers, and an independent judge model scores what it delivers. Evaluations run at machine speed, so thousands of responses can be scored without manual review." id="how-title" />
+      <ol class="how" data-reveal-stagger>
+        {method.map((m, i) => (
+          <li class="how__item" data-reveal="up">
+            <span class:list={['icon-badge', i === 1 && 'icon-badge--green', i === 2 && 'icon-badge--slate']} aria-hidden="true"><Icon name={m.icon} /></span>
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="how__note"><strong>For reasoning models</strong>, PRISM™ grades how the model got there as well as what it concluded: flawed intermediate steps can corrupt a conclusion that sounds plausible. Logical Flow, Reasoning Magnitude and Response Stability are built for exactly this.</p>
+    </div>
+  </section>
+
+  {/* Report: what an evaluation returns, plus the full QualityMeter (whitepaper §2.1). No sample scores. */}
+  <section class="section surface-mint" aria-labelledby="report-title">
+    <div class="container">
+      <SectionHeading eyebrow="In practice" title="What a PRISM report looks like" lede="Every evaluation turns into a grade you can read in seconds and the detail your engineers need to fix it." id="report-title" />
+      <div class="report">
+        <ul class="report__parts" data-reveal-stagger>
+          {report.map((r, i) => (
+            <li data-reveal="up">
+              <span class:list={['icon-badge', i % 3 === 1 && 'icon-badge--green', i % 3 === 2 && 'icon-badge--slate']} aria-hidden="true"><Icon name={r.icon} /></span>
+              <div><h3>{r.title}</h3><p>{r.text}</p></div>
+            </li>
+          ))}
+        </ul>
+        <figure class="meter" data-reveal="left">
+          <figcaption class="meter__cap"><span class="mono">PRISM™ QualityMeter</span> Grade scale</figcaption>
+          <table class="meter__table">
+            <caption class="visually-hidden">PRISM QualityMeter: each grade, its score range and what it means</caption>
+            <thead><tr><th scope="col">Grade</th><th scope="col">Score</th><th scope="col">What it means</th></tr></thead>
+            <tbody>
+              {meter.map(([g, r, m, b]) => (
+                <tr class={`meter__row meter__row--${b}`}><th scope="row"><span class="meter__g">{g}</span></th><td class="meter__r">{r}</td><td>{m}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="meter__flags">
+            <p><strong>A+</strong> responses can join your golden evaluation set or fine-tuning data.</p>
+            <p><strong>F</strong> responses are flagged for immediate review and kept away from end users.</p>
+          </div>
+        </figure>
       </div>
     </div>
   </section>
 
-  {/* In practice: sample scorecard and engagement model, both awaiting decisions. */}
-  <section class="section surface-white" aria-labelledby="report-title">
+  {/* Roadmap: whitepaper §6, three phases. */}
+  <section class="section surface-white" aria-labelledby="road-title">
     <div class="container">
-      <SectionHeading eyebrow="In practice" title="What a PRISM report looks like" id="report-title" />
-      <div class="grid grid--2">
-        <Wireframe title="Sample report / scorecard" decision="Provide an approved, anonymized sample scorecard (image + text alternative). The homepage currently shows “78% · C+ · Fair — correct in parts”." />
-        <Wireframe title="Who it’s for and how to engage" decision="Is PRISM a service engagement, a licensed framework, a tool, or a whitepaper only? This decides the primary CTA." owner="Leadership" />
-      </div>
+      <SectionHeading eyebrow="Getting started" title="Putting PRISM™ to work" lede="A practical roadmap in three phases, from a first baseline to continuous monitoring in production." id="road-title" />
+      <ProcessSteps steps={phases} />
     </div>
   </section>
 
-  {/* Whitepaper: the asset advertised on the homepage was not found (see the PRISM fixture card in articles.ts). */}
-  <section class="section surface-mint" aria-labelledby="wp-title">
+  {/* Whitepaper. Delivery (gated or open) and the commercial model are still open, so the release build flags them. */}
+  <section class="section surface-mint" aria-labelledby="wp-title" data-release-blocker={RELEASE ? 'pending: PRISM whitepaper delivery (gated or open) and commercial model' : undefined}>
     <div class="container">
-      <SectionHeading eyebrow="Whitepaper" title="Read the PRISM™ whitepaper" id="wp-title" />
-      <Wireframe title="Whitepaper download" decision="Supply the PDF and decide gated (form) vs. ungated. If gated, the form uses the same fields and consent as the contact form." owner="Marketing" />
+      <div class="wp" data-reveal="up">
+        <div class="wp__cover" aria-hidden="true">
+          <span class="mono">Whitepaper · 2026</span>
+          <strong>PRISM™</strong>
+          <span>Performance &amp; Reasoning Intelligence Scoring Method</span>
+        </div>
+        <div class="wp__body">
+          <p class="eyebrow">Whitepaper</p>
+          <h2 id="wp-title" class="wp__title">Testing AI Reasoning Models: A Structured Approach to Measuring AI Output Quality</h2>
+          <p>The full method from the QualityWorks AI Testing Division: all ten dimensions in depth, the QualityMeter, Self-Verification Prompting, AI-Validated AI, CI/CD quality gates and the twelve-step implementation roadmap.</p>
+          <div class="btn-row"><Button cta={{ label: 'Request the whitepaper', href: '/contact-us/', kind: 'primary' }} /></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -126,7 +251,8 @@ const grades = ['A+', 'A', 'B', 'C', 'D', 'F'];
   .grade__meter i { display: block; height: 100%; width: 100%; background: var(--qw-teal-500); transform-origin: left; }
   :global(html.js-motion:not(.reduced-motion)) .grade__meter i { animation: prism-meter 1600ms 1100ms var(--ease-out) both; }
   @keyframes prism-meter { from { transform: scaleX(0); } }
-  .grade__note { font-size: var(--fs-sm); margin: 0; }
+  /* Explicit colour: the hero's on-dark paragraph colour (white) otherwise wins and hides this line on the white card. */
+  .grade__note { font-size: var(--fs-sm); margin: 0; color: var(--qw-slate-800) !important; }
   .what-h { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem) !important; }
   .topics { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
   .topics li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border-radius: 18px; background: var(--qw-mint-50); font: var(--fw-bold) var(--fs-sm)/1.3 var(--font-display); color: var(--qw-slate-900); height: 100%; }
@@ -134,4 +260,62 @@ const grades = ['A+', 'A', 'B', 'C', 'D', 'F'];
   .topics .icon-badge :global(svg) { width: 20px; height: 20px; }
   /* :global because the class is passed into the Alert component, outside this file's style scope. */
   :global(.prism-alert) { margin-top: var(--space-8); margin-bottom: var(--space-4); }
+
+  /* Ten dimensions: white cards, 5 across on wide screens. High weight = teal top bar, medium = mint. */
+  .dims { list-style: none; margin: var(--space-10) 0 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+  @media (min-width: 1200px) { .dims { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .dim { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border-radius: 18px; background: #fff; border-top: 5px solid var(--qw-teal-500); box-shadow: 0 18px 40px -28px rgba(17,74,69,.5); }
+  .dim--medium { border-top-color: #9ED9D1; }
+  .dim__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .dim__abbr { font-size: var(--fs-xs); font-weight: 700; color: var(--qw-teal-700); background: var(--qw-mint-50); padding: 3px 8px; border-radius: 8px; letter-spacing: .06em; }
+  .dim__weight { font: var(--fw-bold) 0.6875rem/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); white-space: nowrap; }
+  .dim--high .dim__weight { color: var(--qw-teal-700); }
+  .dim__name { margin: var(--space-2) 0 0; font: var(--fw-bold) var(--fs-md)/1.25 var(--font-display); color: var(--qw-slate-900); }
+  .dim__n { color: var(--qw-teal-500); margin-right: 2px; }
+  .dim__q { margin: 0; font: var(--fw-semibold) var(--fs-sm)/1.4 var(--font-display); color: var(--qw-slate-800); }
+  .dim__d { margin: 0; font-size: var(--fs-sm); color: var(--color-muted); }
+
+  /* Method: four steps in a row with a connecting rule on wide screens. */
+  .how { list-style: none; margin: var(--space-10) 0 0; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .how__item { padding: var(--space-6); border-radius: 20px; background: var(--qw-mint-50); }
+  .how__item h3 { margin: var(--space-4) 0 var(--space-2); font: var(--fw-bold) var(--fs-md)/1.3 var(--font-display); }
+  .how__item p { margin: 0; font-size: var(--fs-sm); }
+  .how__note { margin: var(--space-8) 0 0; max-width: 52rem; padding: var(--space-5) var(--space-6); border-left: 4px solid var(--qw-teal-500); background: #fff; border-radius: 0 16px 16px 0; box-shadow: 0 12px 30px -24px rgba(17,74,69,.45); }
+
+  /* Report: anatomy list beside the QualityMeter table. */
+  .report { display: grid; gap: var(--space-8); margin-top: var(--space-10); align-items: start; }
+  @media (min-width: 1024px) { .report { grid-template-columns: 5fr 7fr; } }
+  .report__parts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .report__parts li { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-5); border-radius: 18px; background: #fff; box-shadow: 0 14px 34px -26px rgba(17,74,69,.5); }
+  .report__parts .icon-badge { flex: none; width: 44px; height: 44px; border-radius: 12px; }
+  .report__parts h3 { margin: 0 0 var(--space-1); font: var(--fw-bold) var(--fs-md)/1.3 var(--font-display); }
+  .report__parts p { margin: 0; font-size: var(--fs-sm); }
+  .meter { margin: 0; border-radius: 24px; background: #fff; overflow: hidden; box-shadow: 0 30px 60px -36px rgba(17,74,69,.55); }
+  .meter__cap { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-5) var(--space-6); background: var(--qw-slate-900); color: #fff; font: var(--fw-bold) var(--fs-md)/1.2 var(--font-display); }
+  .meter__cap .mono { font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: #7FDCC9; }
+  .meter__table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  .meter__table thead th { text-align: left; padding: var(--space-3) var(--space-4); font: var(--fw-bold) var(--fs-xs)/1.2 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); border-bottom: 1px solid rgba(34,43,55,.1); }
+  .meter__table th[scope="row"], .meter__table td { padding: 9px var(--space-4); border-bottom: 1px solid rgba(34,43,55,.06); vertical-align: middle; text-align: left; }
+  .meter__table td:last-child { color: var(--qw-slate-800); }
+  .meter__r { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--qw-slate-900); }
+  .meter__g { display: inline-grid; place-items: center; min-width: 2.6rem; padding: 5px 0; border-radius: 9px; font: var(--fw-black) var(--fs-sm)/1 var(--font-display); color: var(--qw-slate-900); }
+  .meter__row--a .meter__g { background: var(--qw-green-500); }
+  .meter__row--b .meter__g { background: var(--qw-teal-500); }
+  .meter__row--c .meter__g { background: var(--qw-caution); }
+  .meter__row--d .meter__g { background: var(--qw-slate-800); color: #fff; }
+  .meter__row--f .meter__g { background: var(--qw-slate-900); color: #fff; }
+  .meter__flags { display: grid; gap: var(--space-2); padding: var(--space-5) var(--space-6); background: var(--qw-mint-50); font-size: var(--fs-sm); }
+  .meter__flags p { margin: 0; }
+  @media (max-width: 599px) { .meter__table thead th:last-child { display: none; } .meter__table td:last-child { font-size: var(--fs-xs); } .meter__table th[scope="row"], .meter__table td { padding-inline: var(--space-2); } }
+
+  /* Whitepaper card: a cover tile beside the description. */
+  .wp { display: grid; gap: var(--space-8); align-items: center; padding: clamp(1.5rem, 1rem + 2vw, 3rem); border-radius: 28px; background: #fff; box-shadow: 0 30px 60px -36px rgba(17,74,69,.55); }
+  @media (min-width: 860px) { .wp { grid-template-columns: 15rem 1fr; } }
+  .wp__cover { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2); aspect-ratio: 8.5 / 11; max-width: 15rem; padding: var(--space-6); border-radius: 16px; color: #fff;
+    background: radial-gradient(120% 80% at 100% 0%, rgba(41,165,154,.55), transparent 60%), linear-gradient(160deg, #222B37, #0F1E24); box-shadow: 0 24px 40px -24px rgba(17,74,69,.7); }
+  .wp__cover .mono { font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: #7FDCC9; margin-bottom: auto; }
+  .wp__cover strong { font: var(--fw-black) 2.25rem/1 var(--font-display); }
+  .wp__cover span:last-child { font-size: var(--fs-sm); line-height: 1.35; opacity: .85; }
+  .wp__title { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); margin: 0 0 var(--space-4); }
+  .wp__body > p:not(.eyebrow) { max-width: 40rem; }
 </style>

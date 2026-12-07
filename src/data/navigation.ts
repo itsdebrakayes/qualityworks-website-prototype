@@ -47,7 +47,6 @@ export const primaryNav: NavItem[] = [
           { label: 'Non-Functional Testing', href: '/services/non-functional-testing/', description: 'Performance, security, accessibility, UX' },
           { label: 'API & Cloud Services Testing', href: '/services/api-cloud-services-testing/', description: 'Automated API checks in your pipeline' },
           { label: 'Managed AI Test Squad', href: '/services/ai-test-squad/', description: 'Senior QA oversight of AI testing agents', status: 'proposed' },
-          { label: 'Maturity Assessments', href: '/maturity-assessments/', description: 'Benchmark QA and delivery maturity' },
         ],
       },
       {
@@ -225,7 +224,7 @@ export function allNavLinks(): NavLink[] {
 export function isActive(currentPath: string, item: NavItem): boolean {
   const links = allNavLinksFor(item);
   return links.some((l) => !l.external && (currentPath === l.href || (l.href !== '/' && currentPath.startsWith(l.href))))
-    || (item.id === 'solutions' && /^\/(services|engagement-models|maturity-assessments|innovation-tourism)\//.test(currentPath))
+    || (item.id === 'solutions' && /^\/(services|engagement-models|innovation-tourism)\//.test(currentPath))
     || (item.id === 'products' && /^\/(products|qualitywatcher-ai-tools)\//.test(currentPath))
     || (item.id === 'results' && /^\/case-studies\//.test(currentPath))
     || (item.id === 'resources' && /^\/(blog|resources|events)\//.test(currentPath));

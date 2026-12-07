@@ -545,7 +545,9 @@ const featuredCases = [
   /* IntelliBus-style cards (glass.css): near-opaque white panel, brand tint in the top-left corner, accent bar,
      tinted icon tile, white rim and a soft shadow. Readable over the teal, the photo and the light section. */
   .pathway { --tint: 41,165,154; --tint-ink: #18625C; position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6) var(--space-6) var(--space-6); border-radius: 22px; overflow: hidden; color: var(--qw-slate-900);
-    background: linear-gradient(160deg, rgba(var(--tint), .22) 0%, rgba(255,255,255,.95) 72%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    /* 7 Dec 2026 (Janique: headings hard to read, especially the middle card): the top of the card used to be 78%
+       transparent, so dark titles sat over the dark hero photo. The tint now sits on a near-opaque white base. */
+    background: linear-gradient(160deg, rgba(var(--tint), .16) 0%, rgba(var(--tint), 0) 62%), rgba(255,255,255,.95); -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%);
     border: 1px solid rgba(255,255,255,.85); box-shadow: 0 24px 50px -20px rgba(17,74,69,.45), 0 2px 6px rgba(34,43,55,.06), inset 0 1px 0 #fff; }
   .pathway--green { --tint: 44,175,129; --tint-ink: #17694C; }
   .pathway--slate { --tint: 54,65,79; --tint-ink: #222B37; }
@@ -553,8 +555,7 @@ const featuredCases = [
   .pathway__icon { width: 3.1rem; height: 3.1rem; border-radius: .95rem; display: grid; place-items: center; background: rgba(var(--tint), .16); border: 1px solid rgba(255,255,255,.6); color: var(--tint-ink); margin-bottom: var(--space-2); }
   .pathway__icon :global(svg) { width: 22px; height: 22px; }
   .pathway__label { margin: 0; font: var(--fw-bold) var(--fs-xs)/1.3 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--tint-ink); }
-  .pathway__title { margin: 0; font-size: var(--fs-lg); line-height: 1.2; }
-  .pathway__title { color: inherit; }
+  .pathway__title { margin: 0; font-size: var(--fs-lg); line-height: 1.2; color: var(--qw-slate-900); }
   .pathway__title a { color: inherit; text-decoration: none; }
   .pathway__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .pathway:has(a:focus-visible) { outline: 3px solid var(--qw-slate-900); outline-offset: 3px; }

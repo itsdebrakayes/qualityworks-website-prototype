@@ -1,7 +1,7 @@
 ---
 import { RELEASE, rn } from '../../lib/release';
 /**
- * Service detail template — reused by /services/*, /engagement-models/*, /maturity-assessments/,
+ * Service detail template — reused by /services/*, /engagement-models/*,
  * /innovation-tourism/. Sections render only when data exists, so "summary" records degrade
  * gracefully without layout changes.
  *
@@ -19,7 +19,7 @@ import { RELEASE, rn } from '../../lib/release';
  * Props: service.
  *
  * Used by: pages/services/[slug].astro, pages/engagement-models/[slug].astro,
- * pages/maturity-assessments.astro and pages/innovation-tourism.astro (each is a thin route).
+ * pages/innovation-tourism.astro (a thin route).
  *
  * SEO: title/description come from `service.seo`; BaseLayout emits BreadcrumbList from `crumbs`; this
  * file adds Service JSON-LD and, only when FAQs exist (and are therefore rendered), FAQPage JSON-LD
@@ -103,7 +103,7 @@ const heroUi = ({ quality: 'testing', build: 'build', ai: 'ai' } as const)[pw];
 const considerPhotoBySlug: Record<string, string> = {
   'test-automation': 'px-5439367', 'full-stack-testing': 'px-5439370', 'web-mobile-application-testing': 'px-5439376',
   'non-functional-testing': 'px-5439382', 'api-cloud-services-testing': 'px-5439400', 'ai-test-squad': 'px-5439444',
-  'maturity-assessments': 'px-5439447', 'performance-testing': 'px-5439453', 'security-testing': 'px-5439465',
+  'performance-testing': 'px-5439453', 'security-testing': 'px-5439465',
   'accessibility': 'px-5439468', 'user-experience-testing': 'px-5439471', 'custom-software-development': 'px-5668832',
   'technology-advisory-partnership': 'px-7841428', 'digital-agile-transformation': 'px-5668828', 'dedicated-teams': 'px-7841497',
   'staff-augmentation': 'px-8761510', 'consulting-training': 'px-7841482', 'innovation-tourism': 'px-7841464',

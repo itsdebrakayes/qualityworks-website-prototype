@@ -168,3 +168,50 @@ Feedback from the project lead after reviewing the section 9 preview.
 - Item 11 (hero photo licence) changes: confirm the live-site hero photo's licence covers the new site. Its source is not recorded in our files.
 - Item 4 (Navy wording) now covers the panel's break-down as well.
 - Everything else in 9.3 is unchanged.
+
+## 11. Corrections of 7 December 2026 (applied the same day, not deployed)
+
+The project lead asked for three things: trim the small logo files so the client strip looks even, act on all of Janique's open review comments, and remove Maturity Assessments from the site because QualityWorks no longer offers it. The PRISM whitepaper Janique mentioned was uploaded the same day.
+
+### 11.1 Client logos
+
+- The 500 x 500 logo PNGs in `public/clients/` had wide built-in padding. Each file was trimmed to its visible mark plus a 3% margin. `truist.svg` got a tight viewBox.
+- Every logo record in `clients.ts` now carries its width-to-height `ratio`. `ClientLogos.astro` draws every logo at the same area rather than the same width (width = square root of 4200 x ratio, clamped to the tile). A wide wordmark (Equinox) and a stacked mark (A-MAN) now carry similar visual weight.
+
+### 11.2 Maturity Assessments removed
+
+- Removed: the `/maturity-assessments/` page, its services record and menu link, its card photo and its references in the photo maps, the Services quick guide and the page map docs. The Full-Stack capability "Agile test assessment & strategy" is also removed, because it sold the Maturity Assessment.
+- `/maturity-assessments/` and anything under it redirect to `/services/` (301, in `scripts/gen-redirects.mjs`; the build now writes 22 rules). The redirect works only once the host applies `_redirects`. Locally the old URL shows the 404 page.
+- Case studies and industries no longer link to the service. Sagicor now points to Full-Stack Testing, IEHP to Digital & Agile Transformation. The Healthcare, Public sector and Insurance industry pages list other existing services instead.
+- **Kept on purpose:** the Sagicor and IEHP case studies still describe the assessments QualityWorks delivered in the past, because they are historical results. The generic "Assess" step in the delivery process is also kept.
+
+### 11.3 Janique's comments
+
+| # | Comment | What changed |
+|---|---|---|
+| 1 | Home hero cards: headings hard to read | The cards are now near-opaque white with a faint tint at the top, and the titles are slate-900. |
+| 2 | Services: the quick-guide cards blend together | Solid white cards on the mint section, a coloured left bar and footer band per practice, and a label naming the practice (Software Quality, Custom Software, AI & Agents). |
+| 3 | Maturity Assessments may no longer be offered | Removed (section 11.2). |
+| 4 | Full-Stack Testing hero: top of her head cut off | The photo focus moved up (`px-5439391`, 72% 4%). |
+| 5 | Is the Managed AI Test Squad still offered? | **Not changed.** Needs Stacy's answer. It was deliberately not added to any new place. |
+| 6 | Tech advisory: "add some images to these footer CTAs" | Every detail page (services, industries, case studies, articles, PRISM, careers, contact) now ends with a people photo. Photos come from a pool of pictures not used elsewhere on those pages, so none repeats within a group. |
+| 7 | Dedicated Teams: the progress line runs through the step numbers | The line now sits behind the numbered circles. |
+| 8 | PRISM: "The 10 dimensions" | Filled from the whitepaper: all ten dimensions with abbreviation, core question, weight (High or Medium) and a one-line definition. A new "How a score is produced" section covers Self-Verification Prompting, AI-Validated AI, the QualityMeter and CI/CD quality gates. |
+| 9 | PRISM: "What a PRISM report looks like" | Filled from the whitepaper: what an evaluation returns (overall grade, ten dimension scores, the judge's reasoning, grade distributions, the quality ledger) beside the full 13-step QualityMeter table from A+ (97–100%) to F (0–59%). A three-phase roadmap and a whitepaper card were added. No sample score is shown (Stacy, 2 Dec: no "C+" card). |
+| 10 | Insurance: add client logos | Each industry page now has a "{Industry} teams we've worked with" logo row under the hero, using only published logos already on the site. Equinox and Dunmor are left off until their industry is confirmed. |
+| 11 | About: "Kingston" | The "Nearshore: Kingston, Jamaica" fact is removed from the About story, following Stacy's 24 Nov "LA/Kingston doesn't help". |
+
+The whitepaper was not copied word for word. These parts were left out: the sentences linking PRISM to "test maturity assessment services" (now discontinued), third-party figures (the judge-model F1 result and benchmark names), and the contact address. The PDF itself is not published: the button asks for it through the contact page until Marketing decides how it is delivered.
+
+Comment threads cannot be resolved from here, because they are not sent to Claude. Janique or another writer can resolve them on the review artifact.
+
+### 11.4 Still open
+
+1. **Managed AI Test Squad** (comment 5): is it still offered? If not, it comes out of the Services page, the quick guide and the navigation.
+2. **PRISM commercial model and whitepaper delivery:** is PRISM sold as a service, a licence or a tool? Is the whitepaper a gated or an open download? This is a release blocker on `/products/prism/`.
+3. **Kingston elsewhere:** still shown on the Contact page addresses (kept by an earlier CEO decision), the Careers "Two offices" section and job location, the footer (matches the live site), the custom development audience note in `services.ts` ("Nearshore delivery from Kingston, Jamaica"), and the world map and floating labels. Confirm which, if any, should go.
+4. **Logo use:** approval to use the client logos on the new site, including the industry rows (section 6).
+5. **Equinox and Dunmor:** which industry each belongs to, so they can join an industry logo row.
+6. **Historical assessments:** confirm the Sagicor and IEHP case studies may keep describing the maturity assessments delivered at the time.
+
+Screenshots: `docs/review-2026-12-07/`.

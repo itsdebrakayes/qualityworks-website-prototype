@@ -123,7 +123,7 @@ flowchart LR
 3. Write `cardSummary`, `buyerProblem`, `heroTitle`, `heroLede`, and `capabilities` (≥ 1). Add `process`, `faqs` and `considerations` only with approved or clearly marked proposed copy (`provenance`). FAQ answers with `approval: 'pending-approval'` render on the page but are left out of the FAQPage JSON-LD by `faqLd()` until approved.
    Related slugs (`relatedCaseStudies`, `relatedProducts`, `relatedIndustries`) are checked by `src/data/integrity.ts`; a typo fails the build with the record and field named.
 4. Link it in `src/data/navigation.ts` (it will appear in the header, mobile drawer and footer automatically).
-5. `src/pages/services/[slug].astro` renders every service whose `path` starts with `/services/`. Other paths need a small page file like `src/pages/maturity-assessments.astro`.
+5. `src/pages/services/[slug].astro` renders every service whose `path` starts with `/services/`. Other paths need a small page file like `src/pages/innovation-tourism.astro`.
 6. `npm run build`, then check the page at 360 px and 1440 px.
 
 ### 4.2 Add a case study

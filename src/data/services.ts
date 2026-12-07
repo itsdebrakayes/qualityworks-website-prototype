@@ -11,14 +11,13 @@
  * ROUTING (by `path` prefix)
  *   /services/…           src/pages/services/[slug].astro (one route per record under /services/)
  *   /engagement-models/…  src/pages/engagement-models/[slug].astro
- *   /maturity-assessments/ and /innovation-tourism/  their own page files, which look the record up
- *                         with serviceBySlug().
+ *   /innovation-tourism/  its own page file, which looks the record up with serviceBySlug().
  *
  * EXPORTS AND CONSUMERS
  *   services           all records. Used by the two [slug] routes above, /services/,
  *                      /engagement-models/ and ServiceTemplate (sibling services in the same group).
  *   serviceBySlug      /industries/[slug]/ ("Services that apply"), the case-study list and detail
- *                      pages (service tags), /maturity-assessments/, /innovation-tourism/, design system.
+ *                      pages (service tags), /innovation-tourism/, design system.
  *   servicesByPathway  homepage pathway sections.
  *   pathways           the three homepage pathway cards; also used on /services/.
  *
@@ -67,7 +66,8 @@ const testingApproach = [
 /** Every service-type page record, grouped by pathway (see the divider comments). */
 export const services: Service[] = [
   // ───────────────────────────── IMPROVE SOFTWARE QUALITY ─────────────────────────────
-  // pathway 'quality': testing services, the Managed AI Test Squad program and Maturity Assessments.
+  // pathway 'quality': testing services and the Managed AI Test Squad program. (Maturity Assessments was
+  // discontinued on 7 Dec 2026 and removed from the site; /maturity-assessments/ redirects to /services/.)
   {
     slug: 'test-automation', path: '/services/test-automation/', name: 'Test Automation', kind: 'service', pathway: 'quality', group: 'Improve Software Quality', icon: 'automation',
     cardSummary: 'Custom web and mobile automation frameworks, integrated with your pipeline, with your team trained to own them.',
@@ -119,7 +119,6 @@ export const services: Service[] = [
       { title: 'Test automation', text: 'We define, customize and integrate automated test frameworks into your testing pipeline.' },
       { title: 'API & cloud testing', text: 'Verify security, reliability and performance directly by automating and integrating API tests.' },
       { title: 'Web & mobile testing', text: 'Manual and automated coverage for iOS and Android applications using our mobile labs.' },
-      { title: 'Agile test assessment & strategy', text: 'Our Agile and Test Delivery Maturity Assessment identifies QA and process gaps and produces a maintainable strategy.' },
       { title: 'Security testing', text: 'Controlled-environment testing to identify and exploit vulnerabilities, complemented by the Posture cyber risk platform.' },
       { title: 'Performance testing', text: 'Identify and resolve bottlenecks so applications scale to peak loads.' },
       { title: 'Manual testing', text: 'Confirm your product meets business specifications and user needs, with AI-assisted test case creation via QualityWatcher.' },
@@ -230,43 +229,6 @@ export const services: Service[] = [
     personas: { primary: 'QA Director', secondary: 'SMB Founder / COO' },
     seo: { title: 'Managed AI Test Squad | QualityWorks', description: 'A senior QA engineer orchestrating AI testing agents as a managed service, with a one-month trial where you keep what is built. See it in a live demo.' },
     contentDepth: 'full', provenance: live('/services/ai-test-squad/', 'Page copy structured from the live page on 30 Nov 2026. Kept from the live page: “3.5× testing capacity” (claim C16) and the one-month trial terms. Omitted pending evidence: “80% cost savings”, the “8+ hours vs 4 hours” defect-discovery comparison and “hundreds of test cases”. The Derek Johnson / Ekow Solutions Group testimonial is excluded until it is re-approved. Proposed: the challenge text, the second buyer consideration and the related product/industry links. The live page is linked from the announcement bar but absent from main navigation.', NOV30),
-  },
-  {
-    slug: 'maturity-assessments', path: '/maturity-assessments/', name: 'Maturity Assessments', kind: 'assessment', pathway: 'quality', group: 'Improve Software Quality', icon: 'compass',
-    cardSummary: 'Benchmark your QA and delivery maturity and leave with a prioritized roadmap.',
-    buyerProblem: 'You know quality needs to improve but not where to start.',
-    heroTitle: 'Every visionary needs a roadmap',
-    heroLede: 'Get the insight and strategic intelligence you need to lead with innovation. Assess your testing, agile and DevOps maturity with our experts, or start with the free self-assessment tool.',
-    primaryCta: contact('Talk to an expert'),
-    secondaryCta: { label: 'Try the free assessment tool', href: 'https://qualityworkscg.com/maturity-assessments/#assessment', external: true, kind: 'secondary', handoffNote: 'Opens the existing assessment tool on the live site (not rebuilt in the prototype)' },
-    challenge: 'One size does not fit all. Without a clear picture of your team, processes, tools and culture, improvement efforts stall or target the wrong gaps. Our maturity assessments and roadmaps give you the step-by-step approach you need to optimize your business.',
-    capabilities: [
-      { title: 'Agile test gap analysis & maturity score', text: 'Understand your organization’s strengths and weaknesses in skills, tools, process and culture, and measure your team’s test maturity, scored against similar organizations.' },
-      { title: 'Customized QA architecture', text: 'A maintainable, comprehensive and efficient QA strategy, including recommended automated test frameworks, test and agile process improvements, tools and training.' },
-      { title: 'Digital transformation assessment', text: 'Measure your team’s agile and cultural maturity and risks, then receive a customized agile architecture of tools, processes and cultural frameworks.' },
-      { title: 'DevOps assessment & pipeline architecture', text: 'Measure your DevOps maturity and risks, then receive a DevOps strategy covering infrastructure, automation frameworks, tools, process and cultural improvements.' },
-      { title: 'Prioritized roadmap', text: 'A step-by-step, prioritized playbook of testing, agile or DevOps practices, including training, aligned with your organization’s goals and milestones.' },
-      { title: 'Free self-assessment tool', text: 'Not ready to talk yet? Start with the free online assessment tool for a first view of where your organization stands.' },
-    ],
-    process: [
-      { title: 'Analyze', text: 'We conduct a maturity assessment of your team, processes, tools and culture to identify opportunities for optimization.' },
-      { title: 'Advise', text: 'Using the assessment findings, we create a step-by-step, prioritized playbook to prepare your organization for the next level of agile, QA or DevOps maturity.' },
-      { title: 'Thrive', text: 'Our consultants work with you to implement the practices in your roadmap, optimize business outcomes and support cultural transformation.' },
-    ],
-    considerations: [
-      { audience: 'QA directors', text: 'Choose the assessment that fits the question you need answered: Agile Test, Digital Maturity or DevOps. Each ends with a scored gap analysis, a recommended architecture and a prioritized roadmap.' },
-      { audience: 'Leaders planning a transformation', text: 'Published examples include a TMMi-based test maturity assessment and improvement roadmap for Sagicor Life Insurance and a two-week on-site DevOps maturity assessment for IEHP.' },
-    ],
-    relatedCaseStudies: ['building-a-roadmap-to-continuous-improvement', 'insurance-faster-to-market'],
-    relatedIndustries: ['healthcare', 'insurance', 'public-sector'],
-    faqs: [
-      { q: 'What does a maturity assessment cover?', a: 'Your team, processes, tools and culture. Depending on the assessment (Agile Test, Digital Maturity or DevOps), you receive a gap analysis and maturity score, a recommended architecture and a prioritized roadmap aligned with your goals.', provenance: proposed('Summarises live page sections; FAQ is new.') },
-      { q: 'How is the free assessment tool different from an expert assessment?', a: 'The free online tool gives you a quick, self-assessed starting point. An expert assessment is conducted by QualityWorks consultants, who review your organization directly and produce a scored gap analysis and a prioritized playbook.', provenance: proposed('New FAQ; confirm how the self-assessment tool is positioned.') },
-      { q: 'What happens after the assessment?', a: 'Our consultants can work with you to put the roadmap into practice, including training, process changes and automation, or your team can take the roadmap forward on its own.', provenance: proposed('First half restates the live “Thrive” step; second half is new.') },
-    ],
-    personas: { primary: 'QA Director', secondary: 'Public-sector technology lead' },
-    seo: { title: 'QA & DevOps Maturity Assessments | QualityWorks', description: 'Agile test, digital and DevOps maturity assessments with a scored gap analysis and a prioritized roadmap, or start with the free self-assessment tool.' },
-    contentDepth: 'full', provenance: live('/maturity-assessments/', 'Page copy structured from the live page on 30 Nov 2026. Kept from the live page: “scored against similar organizations” (the benchmark basis is not published). The live phone number is left to the contact page. Proposed: the free-tool capability text, buyer considerations and FAQ answers. The live interactive self-assessment ("#assessment") is not rebuilt; it must be preserved or explicitly retired (audit item F-05).', NOV30),
   },
   // ───────────────────────────── BUILD OR MODERNIZE ─────────────────────────────
   // pathway 'build': development, advisory, transformation, the three engagement models, Innovation Tourism.

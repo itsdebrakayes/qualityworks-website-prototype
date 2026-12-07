@@ -20,7 +20,7 @@ Home  /
 |  |  |   + Performance · Security · Accessibility · UX   (orphans, URLs kept)
 |  |  + API & Cloud Services Testing   /services/api-cloud-services-testing/
 |  |  + Managed AI Test Squad          /services/ai-test-squad/          (in nav: proposed)
-|  |  + Maturity Assessments           /maturity-assessments/
+|  |  - (Maturity Assessments removed 7 Dec 2026: no longer offered; URL redirects to /services/)
 |  + Build or Modernize a Digital Product
 |  |  + Custom Software Development    /services/custom-software-development/
 |  |  + Tech Advisory / Fractional CTO /services/technology-advisory-partnership/
@@ -61,7 +61,7 @@ Prototype only: /prototype/ (review hub, docs) · /design-system/
 | Service detail | B (testing) / D (build, AI) / A | varies (record `personas`) | Can they solve this problem, and how? | Related case studies, claims | Service-specific (e.g. Talk to an automation expert) | Service record, case studies, products, FAQ |
 | QualityWatcher AI | B QA Director | Automation engineer, A | What does it automate, how do I access it, where do humans review? | C07–C09, WSSC case study | Open QualityWatcher AI (external) | QW tools + observed status, FAQ |
 | Agents as a Service | D SMB Founder | E Ops/Marketing | Is a ready-made agent right for us? How do I buy one? | Marketplace catalog snapshot | Browse the marketplace (external) | Agent catalog API (fields in doc 04) |
-| PRISM™ | A / AI lead | B, C | How do we know AI outputs are good enough? | Whitepaper, sample scorecard (missing) | Ask about PRISM | Product-owner content (missing) |
+| PRISM™ | A / AI lead | B, C | How do we know AI outputs are good enough? | Whitepaper (supplied 7 Dec 2026; page filled from it) | Ask about PRISM | Commercial model and whitepaper delivery still to decide |
 | Products overview | B, D | A | Which product is which and where does it live? | — | Product links | Products |
 | Industry pages | A (sector buyer) | B | Why is QualityWorks relevant to my sector? | Sector case studies | Talk to an industry expert | Industry record, services, case studies |
 | Public Sector (proposed) | C Procurement/tech lead | A | Can they deliver in a regulated environment, with evidence? | WSSC, IEHP; certifications (C13) **unverified** | Make a procurement inquiry (`?topic=procurement`) | Capability statement, NAICS, vehicles (missing) |

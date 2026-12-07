@@ -26,6 +26,10 @@
 import Button from './Button.astro';
 import type { Cta } from '../data/types';
 import { peopleImage, peopleSrc, peopleSrcset } from '../data/peopleImagery';
+import { services } from '../data/services';
+import { industries } from '../data/industries';
+import { caseStudies } from '../data/caseStudies';
+import { blogPosts } from '../data/articles';
 interface Props {
   /** Band heading (h2). Keep it short. */
   title: string;
@@ -44,15 +48,34 @@ interface Props {
 }
 const { title, text, primary, secondary, eyebrow = 'Next step', tone = 'teal', photo } = Astro.props;
 // No `photo` prop: each main page has its OWN closing photo, used nowhere else on the site (Janique, 25 Nov 2026:
-// "let's avoid using the same pic over and over"). Detail pages (services, industries, articles, case studies)
-// already carry two unique photos, so their closing band shows no photo rather than repeating one.
+// "let's avoid using the same pic over and over"). Detail pages get one from GROUPS below.
 const CTA_PHOTOS: Record<string, string> = {
   '/': 'px-7841488', '/services/': 'px-7841500', '/industries/': 'px-7841509', '/qualitywatcher-ai-tools/': 'px-7841491',
   '/about-us/': 'px-7841485', '/products/': 'px-7841432', '/products/agents-as-a-service/': 'px-7841456',
   '/resources/': 'px-7841460', '/engagement-models/': 'px-7841468', '/case-studies/': 'px-5439403',
 };
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
-const pick = photo === false ? undefined : (photo ?? CTA_PHOTOS[path]);
+// Detail pages (7 Dec 2026, Janique: "let's remember to add some images to these footer cta"). Each page in a group
+// takes the next photo from a pool of people photos used NOWHERE else on those pages, so no photo repeats within a
+// group (services, industries, case studies, articles) and none repeats a photo already on the same page.
+// UNUSED: photos in peopleImagery.ts that no page uses. INDUSTRY_CARDS: shown only on the /industries/ overview
+// cards, so they are safe on service pages, case studies and articles but NOT on industry pages (their own card).
+const UNUSED = ['exec-leader', 'ai-boardroom-leader', 'home-mentoring', 'about-team', 'contact-team', 'products-engineer',
+  'industries-team', 'results-celebration', 'hero-pair', 'telecom-ops', 'px-5439447', 'px-5668766', 'px-8761516'];
+const INDUSTRY_CARDS = ['finance-banking', 'healthcare', 'insurance', 'logistics', 'media-entertainment', 'public-sector',
+  'retail', 'small-business', 'social-impact', 'technology'].map((s) => `card-${s}`);
+const GROUPS: { paths: string[]; pool: string[] }[] = [
+  { paths: services.map((s) => s.path), pool: [...UNUSED, ...INDUSTRY_CARDS] },
+  { paths: industries.map((i) => `/industries/${i.slug}/`), pool: UNUSED },
+  { paths: caseStudies.map((c) => `/case-studies/${c.slug}/`), pool: [...INDUSTRY_CARDS, ...UNUSED] },
+  { paths: blogPosts.map((a) => `/${a.slug}/`), pool: [...UNUSED.slice(5), ...INDUSTRY_CARDS, ...UNUSED.slice(0, 5)] },
+  { paths: ['/products/prism/', '/careers/', '/contact-us/'], pool: ['ai-boardroom-leader', 'home-mentoring', 'contact-team'] },
+];
+const groupPhoto = (() => {
+  for (const g of GROUPS) { const i = g.paths.indexOf(path); if (i >= 0) return g.pool[i % g.pool.length]; }
+  return undefined;
+})();
+const pick = photo === false ? undefined : (photo ?? CTA_PHOTOS[path] ?? groupPhoto);
 const img = pick ? peopleImage(pick) : null;
 // Unique heading id per instance so aria-labelledby never points at another band's heading.
 const headingId = `cta-band-${Math.random().toString(36).slice(2, 8)}`;

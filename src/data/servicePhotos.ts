@@ -10,7 +10,7 @@
 export const servicePhotoBySlug: Record<string, string> = {
   'test-automation': 'px-5439409', 'full-stack-testing': 'px-5439391', 'web-mobile-application-testing': 'px-5439432',
   'non-functional-testing': 'px-5668870', 'api-cloud-services-testing': 'px-5668852', 'ai-test-squad': 'px-5439394',
-  'maturity-assessments': 'ai-boardroom-leader', 'performance-testing': 'px-5668790', 'security-testing': 'px-5668843',
+  'performance-testing': 'px-5668790', 'security-testing': 'px-5668843',
   'accessibility': 'px-5668879', 'user-experience-testing': 'px-5439406', 'custom-software-development': 'work-team',
   'technology-advisory-partnership': 'px-7841444', 'digital-agile-transformation': 'px-5439397', 'dedicated-teams': 'px-5439474',
   'staff-augmentation': 'px-5439373', 'consulting-training': 'px-8761513', 'innovation-tourism': 'px-8761552',
@@ -29,7 +29,6 @@ export const serviceCardPhotoBySlug: Record<string, string> = {
   'non-functional-testing': 'card-non-functional-testing',
   'api-cloud-services-testing': 'card-api-cloud-services-testing',
   'ai-test-squad': 'card-ai-test-squad',
-  'maturity-assessments': 'card-maturity-assessments',
   'custom-software-development': 'card-custom-software-development',
   'technology-advisory-partnership': 'card-technology-advisory-partnership',
   'digital-agile-transformation': 'card-digital-agile-transformation',

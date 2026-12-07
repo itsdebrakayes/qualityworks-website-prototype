@@ -170,9 +170,6 @@ export const peopleImagery: PeopleImage[] = [
   { id: 'card-logistics', widths: [800, 1600], ratio: 1800 / 1200, focus: '60% 13%',
     alt: 'A Black woman in her 50s with a natural grey afro talking on the phone while looking at a tablet',
     sourceUrl: 'supplied by the project lead (AI-generated set 2, 1 Dec 2026: card-logistics.jpg)', licence: 'ai-generated-supplied' },
-  { id: 'card-maturity-assessments', widths: [800, 1600], ratio: 1800 / 1200, focus: '39% 13%',
-    alt: 'A Black woman in her mid-40s with a sleek shoulder-length bob walking and talking with a colleague down a hallway',
-    sourceUrl: 'supplied by the project lead (AI-generated set 2, 1 Dec 2026: card-maturity-assessments.jpg)', licence: 'ai-generated-supplied' },
   { id: 'card-media-entertainment', widths: [800, 1600], ratio: 1800 / 1200, focus: '67% 23%',
     alt: 'A mature Black man in his 50s, bald examining printed prototypes laid out on a table',
     sourceUrl: 'supplied by the project lead (AI-generated set 2, 1 Dec 2026: card-media-entertainment.jpg)', licence: 'ai-generated-supplied' },
@@ -256,7 +253,7 @@ export const peopleImagery: PeopleImage[] = [
   // docs/17-executive-review.md §6); id = px-<Pexels photo id>. To be replaced by approved AI-generated or
   // commissioned photography once the supervisor approves (same criteria: mature, corporate buyers).
   { id: 'px-5439409', widths: [800, 1600], ratio: 1800 / 1200, focus: '81% 22%', alt: 'Three senior colleagues discuss a chart on a wall screen', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-44.jpg)', licence: 'ai-generated-supplied' },
-  { id: 'px-5439391', widths: [800, 1600], ratio: 1800 / 1200, focus: '75% 21%', alt: 'A senior businesswoman sits at a desk in a bright office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-39.jpg)', licence: 'ai-generated-supplied' },
+  { id: 'px-5439391', widths: [800, 1600], ratio: 1800 / 1200, focus: '72% 4%', alt: 'A senior businesswoman sits at a desk in a bright office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-39.jpg)', licence: 'ai-generated-supplied' },
   { id: 'px-5439432', widths: [800, 1600], ratio: 1800 / 1200, focus: '74% 13%', alt: 'A senior executive in a navy suit sits in a high-rise office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-46.jpg)', licence: 'ai-generated-supplied' },
   { id: 'px-5668870', widths: [800, 1600], ratio: 1800 / 1200, focus: '73% 12%', alt: 'A senior businesswoman in a cream suit stands in a bright office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-40.jpg)', licence: 'ai-generated-supplied' },
   { id: 'px-5668852', widths: [800, 1600], ratio: 1800 / 1200, focus: '62% 20%', alt: 'Three senior colleagues discuss a chart on a wall screen', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-35.jpg)', licence: 'ai-generated-supplied' },

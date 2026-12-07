@@ -60,7 +60,7 @@ const migratedSlugs = new Set((raw as any[]).map((p) => p.slug));
 // are assumed to exist. Passed to normalizeLinks() in src/lib/glyphs.ts.
 const builtPath = (path: string) => {
   const seg = path.split(/[?#]/)[0].replace(/^\/|\/$/g, '');
-  return !seg.includes('/') && seg.length > 0 ? migratedSlugs.has(seg) || ['contact-us', 'careers', 'about-us', 'blog', 'case-studies', 'industries', 'services', 'maturity-assessments', 'innovation-tourism', 'qualitywatcher-ai-tools', 'privacy-policy', 'terms-conditions', 'engagement-models'].includes(seg) : true;
+  return !seg.includes('/') && seg.length > 0 ? migratedSlugs.has(seg) || ['contact-us', 'careers', 'about-us', 'blog', 'case-studies', 'industries', 'services', 'innovation-tourism', 'qualitywatcher-ai-tools', 'privacy-policy', 'terms-conditions', 'engagement-models'].includes(seg) : true;
 };
 
 /**

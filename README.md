@@ -278,7 +278,7 @@ No secrets are needed or stored. Never add credentials to the repository.
 | `/services/` | `pages/services/index.astro` | `services.ts`, `navigation.ts` | “Solutions” overview |
 | `/services/{slug}/` | `pages/services/[slug].astro` → `ServiceTemplate` | `services.ts` | 16 service pages |
 | `/engagement-models/`, `/engagement-models/{slug}/` | `pages/engagement-models/*` | `services.ts` (kind `engagement-model`) | |
-| `/maturity-assessments/`, `/innovation-tourism/` | single-file pages → `ServiceTemplate` | `services.ts` | Legacy root URLs kept |
+| `/innovation-tourism/` | single-file page → `ServiceTemplate` | `services.ts` | Legacy root URL kept. (`/maturity-assessments/` was removed on 7 Dec 2026 and redirects to `/services/`.) |
 | `/products/` | `pages/products/index.astro` | `products.ts` | Proposed route |
 | `/qualitywatcher-ai-tools/` | `pages/qualitywatcher-ai-tools/index.astro` | `products.ts` (`qwTools`) | “QualityWatcher AI” |
 | `/products/agents-as-a-service/` | `pages/products/agents-as-a-service.astro` | `products.ts` (`agentSnapshot`) | Proposed route |

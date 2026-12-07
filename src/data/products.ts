@@ -35,7 +35,8 @@ const observed = (url: string, note?: string): Provenance => ({ source: 'externa
 /**
  * Product cards. QualityWatcher AI and PRISM™ copy is from the live corporate site; QualityWatcher
  * Test Management, Agents as a Service and Posture were observed on their own platforms.
- * PRISM is 'awaiting-product-owner': no whitepaper asset or product page was found.
+ * PRISM is 'information-only': its page is filled from the company's PRISM Method whitepaper (2026, supplied 7 Dec
+ * 2026); the commercial model (service, licence or tool) is still to be decided.
  */
 export const products: Product[] = [
   {
@@ -63,8 +64,8 @@ export const products: Product[] = [
     slug: 'prism', path: '/products/prism/', name: 'PRISM™', accent: 'gold',
     tagline: 'The AI output quality standard',
     summary: 'Performance & Reasoning Intelligence Scoring Method: a proprietary 10-dimension framework that grades AI-generated outputs in production on an A+–F scale.',
-    kind: 'framework', status: 'awaiting-product-owner',
-    provenance: { source: 'live-site-copy', approval: 'published-live', sourceUrl: 'https://qualityworkscg.com/', retrievedAt: '2026-11-17', note: 'Only a homepage teaser exists. No whitepaper URL, dimension list or commercial model found.' },
+    kind: 'framework', status: 'information-only',
+    provenance: { source: 'live-site-copy', approval: 'published-live', sourceUrl: 'https://qualityworkscg.com/', retrievedAt: '2026-11-17', note: 'Card copy from the homepage teaser. The product page is filled from the PRISM Method whitepaper (2026), supplied 7 Dec 2026. Commercial model still to be decided.' },
   },
   {
     slug: 'posture', path: 'https://www.postured.io/', name: 'Posture', accent: 'slate',

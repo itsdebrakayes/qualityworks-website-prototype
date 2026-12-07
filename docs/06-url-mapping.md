@@ -31,7 +31,7 @@ summary: "Which addresses stay, which are new, and which need approved 301s."
 | `/industries/social-impact/` | `/industries/social-impact/` | Unchanged (built in prototype) | None |
 | `/industries/technology/` | `/industries/technology/` | Unchanged (built in prototype) | None |
 | `/innovation-tourism/` | `/innovation-tourism/` | Unchanged (built in prototype) | None |
-| `/maturity-assessments/` | `/maturity-assessments/` | Unchanged (built in prototype) | None |
+| `/maturity-assessments/` | `/services/` | Removed 7 Dec 2026 (service no longer offered) | 301 rule in `_redirects` (pending host) |
 | `/privacy-policy/` | `/privacy-policy/` | Unchanged (built in prototype) | None |
 | `/qualitywatcher-ai-tools/` | `/qualitywatcher-ai-tools/` | Unchanged (built in prototype) | None |
 | `/services/` | `/services/` | Unchanged (built in prototype) | None |
