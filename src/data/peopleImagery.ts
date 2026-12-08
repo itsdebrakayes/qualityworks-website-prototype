@@ -253,7 +253,9 @@ export const peopleImagery: PeopleImage[] = [
   // docs/17-executive-review.md §6); id = px-<Pexels photo id>. To be replaced by approved AI-generated or
   // commissioned photography once the supervisor approves (same criteria: mature, corporate buyers).
   { id: 'px-5439409', widths: [800, 1600], ratio: 1800 / 1200, focus: '81% 22%', alt: 'Three senior colleagues discuss a chart on a wall screen', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-44.jpg)', licence: 'ai-generated-supplied' },
-  { id: 'px-5439391', widths: [800, 1600], ratio: 1800 / 1200, focus: '72% 4%', alt: 'A senior businesswoman sits at a desk in a bright office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-39.jpg)', licence: 'ai-generated-supplied' },
+  // Full-Stack Testing hero. Focus pinned to the photo's top edge (8 Dec 2026, owner and Janique: "top part of the pic
+  // is a bit cut off"), so the wide desktop crop keeps all the headroom the photo has.
+  { id: 'px-5439391', widths: [800, 1600], ratio: 1800 / 1200, focus: '72% 0%', alt: 'A senior businesswoman sits at a desk in a bright office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-39.jpg)', licence: 'ai-generated-supplied' },
   { id: 'px-5439432', widths: [800, 1600], ratio: 1800 / 1200, focus: '74% 13%', alt: 'A senior executive in a navy suit sits in a high-rise office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-46.jpg)', licence: 'ai-generated-supplied' },
   { id: 'px-5668870', widths: [800, 1600], ratio: 1800 / 1200, focus: '73% 12%', alt: 'A senior businesswoman in a cream suit stands in a bright office', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-40.jpg)', licence: 'ai-generated-supplied' },
   { id: 'px-5668852', widths: [800, 1600], ratio: 1800 / 1200, focus: '62% 20%', alt: 'Three senior colleagues discuss a chart on a wall screen', sourceUrl: 'supplied by the project lead (AI-generated set, 30 Nov 2026: page-header-35.jpg)', licence: 'ai-generated-supplied' },
