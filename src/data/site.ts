@@ -68,7 +68,7 @@ export const site = {
   externalPlatforms: {
     agentsMarketplace: 'https://agents.qualityworkscg.com/',
     qualityWatcherAi: 'https://www.qualitywatcher.ai/',
-    qualityWatcherTcm: 'https://qualitywatcher.com/',
+    qualityWatcherTcm: 'https://www.qualitywatcher.ai/', // 9 Dec 2026: project lead, "its qualitywatcher.ai"
     posture: 'https://www.postured.io/',
     bambooHr: 'https://qualityworksconsulting.bamboohr.com/careers',
     clutch: 'https://clutch.co/profile/qualityworks-consulting-group#highlights',

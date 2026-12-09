@@ -47,11 +47,11 @@ export const products: Product[] = [
     provenance: { source: 'live-site-copy', approval: 'published-live', sourceUrl: 'https://qualityworkscg.com/qualitywatcher-ai-tools/', retrievedAt: '2026-11-17' },
   },
   {
-    slug: 'qualitywatcher-tcm', path: 'https://qualitywatcher.com/', name: 'QualityWatcher Test Management', accent: 'teal',
+    slug: 'qualitywatcher-tcm', path: 'https://www.qualitywatcher.ai/', name: 'QualityWatcher Test Management', accent: 'teal',
     tagline: 'Test case management',
-    summary: 'Test case management platform on qualitywatcher.com, separate from the QualityWatcher AI test-creation tools. Listed on the current site as “AI Test Management”.',
-    kind: 'external-platform', status: 'external', externalUrl: 'https://qualitywatcher.com/',
-    provenance: observed('https://qualitywatcher.com/', 'Page title: "QualityWatcher - Next-Gen Test Case Management Tool". Relationship to qualitywatcher.ai must be clarified (audit P-02).'),
+    summary: 'Test case management on qualitywatcher.ai, alongside the QualityWatcher AI test-creation tools. Listed on the current site as “AI Test Management”.',
+    kind: 'external-platform', status: 'external', externalUrl: 'https://www.qualitywatcher.ai/',
+    provenance: observed('https://www.qualitywatcher.ai/', 'Domain corrected on 9 Dec 2026 by the project lead ("its qualitywatcher.ai"); the old qualitywatcher.com link is no longer used (resolves audit P-02).'),
   },
   {
     slug: 'agents-as-a-service', path: '/products/agents-as-a-service/', name: 'Agents as a Service', accent: 'green',
