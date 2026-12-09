@@ -11,6 +11,7 @@
     "migrate:wordpress": "node scripts/migrate-wordpress.mjs",
     "qa:screens": "node scripts/qa-screenshots.mjs",
     "qa:checks": "node scripts/qa-checks.mjs && node scripts/qa-report.mjs",
+    "build:present": "QW_RELEASE=true QW_PRESENT=true astro build --outDir dist-present",
     "build:release": "QW_RELEASE=true astro build --outDir dist-release && node scripts/gen-redirects.mjs dist-release && node scripts/release-check.mjs",
     "check:content": "node scripts/content-check.mjs"
   },

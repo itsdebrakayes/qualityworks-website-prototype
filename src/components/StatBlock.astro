@@ -1,5 +1,5 @@
 ---
-import { RELEASE, REVIEW } from '../lib/release';
+import { RELEASE, REVIEW, PRESENT } from '../lib/release';
 /**
  * Statistics. Every stat MUST reference a claim id in the claims register.
  *
@@ -42,7 +42,8 @@ const { stats: allStats, footnote } = Astro.props;
 // Release builds drop any statistic whose claim still requires verification.
 // 'source-checked' claims are publishable; only unresolved states are removed.
 const BLOCKING = ['required-before-launch', 'wording-approval-needed'];
-const stats = RELEASE ? allStats.filter((s) => !BLOCKING.includes(claimById(s.claim)?.verification ?? '')) : allStats;
+// PRESENT (team presentation build) keeps them, as they appear on the live site today.
+const stats = RELEASE && !PRESENT ? allStats.filter((s) => !BLOCKING.includes(claimById(s.claim)?.verification ?? '')) : allStats;
 // Build-time guard (AC-HOME-2): fail loudly rather than publish a number with no claim record.
 stats.forEach((s) => { if (!claimById(s.claim)) throw new Error(`Stat "${s.label}" has no registered claim`); });
 ---

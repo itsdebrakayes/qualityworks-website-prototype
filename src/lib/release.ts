@@ -32,6 +32,12 @@
  */
 export const RELEASE = process.env.QW_RELEASE === 'true';
 export const REVIEW = !RELEASE;
+/**
+ * PRESENTATION build (`npm run build:present`, 9 Dec 2026): the release build (no prototype bar, no review
+ * annotations) for showing the site to the team, except that StatBlock keeps the homepage figures that are on the
+ * live site but still await sign-off (C02 to C04). Never deploy a presentation build: use `build:release`.
+ */
+export const PRESENT = RELEASE && process.env.QW_PRESENT === 'true';
 
 /**
  * Review-note attribute value: present in review builds, omitted from release builds.

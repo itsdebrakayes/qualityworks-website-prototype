@@ -85,6 +85,8 @@ npm run check:content                 # prohibited terms, unsupported figures, c
 npx astro preview --port 4321 &       # QA needs the preview server running
 npm run qa:checks                     # 37 browser checks; regenerates docs/07-qa-testing-summary.md
 npm run build:release                 # release gate (fails by design until blockers are resolved)
+npm run build:present                 # team presentation: release look (no prototype bar or review notes) but keeps the
+                                      # live-site homepage stats awaiting sign-off; drop /prototype/ and /design-system/ before sharing; never deploy
 ```
 
 Start reviewing at **`/prototype/`** (the Review hub). Toggle **“Review annotations”** in the yellow bar to see claim IDs, proposed navigation items and provenance outlines.
