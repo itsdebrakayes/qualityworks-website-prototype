@@ -215,3 +215,15 @@ Comment threads cannot be resolved from here, because they are not sent to Claud
 6. **Historical assessments:** confirm the Sagicor and IEHP case studies may keep describing the maturity assessments delivered at the time.
 
 Screenshots: `docs/review-2026-12-07/`.
+
+## 12. Janique's comments of 10 December 2026 (applied the same day, not deployed)
+
+Three comments on the review preview (version 31). Fixed in the review preview (version 32) and the team preview (version 4).
+
+| Where | Comment | Change |
+|---|---|---|
+| Solutions menu (every page) | Make "Improve Software Quality" start at the same position as the other headings. | Group headings in wide menus now sit on the top line. All three start at the same height, and the rules under them still line up. `src/components/Header.astro` |
+| Agents as a Service, Human oversight photo | The fade runs across his face. Move the image left; most of the left side isn't needed. | The `exec-desk` crop moved from 37% to 80% across, so his face sits in the clear part of the photo, away from the fade. `src/data/peopleImagery.ts` |
+| QualityWatcher AI, "Registered and unregistered access" | This came from the old QualityWatcher site. Use what the new site says. | Replaced with "Licensed per system, with unlimited users". It shows the three plans from qualitywatcher.ai/pricing (read 10 Dec 2026): Small, Medium (marked most popular there) and Large Systems, each with its documentation-file and monthly test-execution range and "Custom pricing". Below them is the "Included in every plan" list and a link to the pricing page. No prices are shown, because the site quotes each plan. The "Do I need an account?" FAQ became "How is QualityWatcher AI priced?", from the same page. The P-03 access warning and its release blocker were removed. `src/pages/qualitywatcher-ai-tools/index.astro` |
+
+Still on that page: the "Four QualityWatcher AI tools" cards still show the link status observed on 17 Nov 2026. The product owner should confirm whether those tools are still offered separately on qualitywatcher.ai.

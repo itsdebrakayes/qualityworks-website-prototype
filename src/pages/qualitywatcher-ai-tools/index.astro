@@ -15,17 +15,17 @@ import { RELEASE, REVIEW, rn } from '../../lib/release';
  *   (components/products/QwDemo.astro, auto-cycling tabs, carries the illustrative mock); the four
  *   tools with their observed link status; "AI drafts. People decide." human-review section (photo +
  *   review chips, components/products/ReviewPhoto.astro); results
- *   (StatBlock C07–C09 + WSSC case study card); access tiers with a discrepancy warning (P-03); FAQ;
+ *   (StatBlock C07–C09 + WSSC case study card); access and plans from qualitywatcher.ai/pricing; FAQ;
  *   closing CtaBand.
  * Data: src/data/products.ts (`qwTools`: names, descriptions, CTA links and `observedStatus` from a
  *   17 Nov 2026 check), src/data/caseStudies.ts (WSSC case study), src/data/claims.ts via StatBlock.
- *   Hero copy, steps, review list, access tiers and FAQs are inline in this file.
+ *   Hero copy, steps, review list, plans (`qwPlans`, `qwIncluded`) and FAQs are inline in this file.
  * SEO: inline title/description. JSON-LD: FAQPage built from `faqs` (faqLd), plus BreadcrumbList
  *   (Home > Products > QualityWatcher AI) from BaseLayout.
  * Review/release behaviour:
  *   - The demo window (QwDemo, formerly the hero mock) carries `data-release-blocker` in RELEASE builds (illustrative mock, needs approved
- *     product screenshots). The P-03 access Alert carries one too (access model unresolved). Both keep the
- *     release gate failing until resolved.
+ *     product screenshots); it keeps the release gate failing until resolved. The P-03 access Alert was
+ *     removed on 10 Dec 2026, when the plans were restated from qualitywatcher.ai/pricing.
  *   - The "Proposed copy" note under the human-review list renders in REVIEW builds only.
  *   - StatBlock: in RELEASE it drops any stat whose claim has a `verification` value and hides the footnote
  *     (C07–C09 currently have none, so all three stay).
@@ -39,7 +39,7 @@ import { RELEASE, REVIEW, rn } from '../../lib/release';
  *   - Three of the four FAQs are proposed copy pending approval. They render on the page, but faqLd()
  *     emits only approved / published-live answers, so the FAQPage JSON-LD holds one question until
  *     the others are approved.
- *   - The access tiers repeat the live page; every tool link currently redirects to sign-in (P-03).
+ *   - The access plans restate qualitywatcher.ai/pricing (10 Dec 2026). Check that page before launch.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -47,7 +47,6 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import StatBlock from '../../components/StatBlock.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import Alert from '../../components/Alert.astro';
 import Button from '../../components/Button.astro';
 import Icon from '../../components/Icon.astro';
 import CaseStudyCard from '../../components/CaseStudyCard.astro';
@@ -73,10 +72,18 @@ const statusMeta = {
 // FAQ items with provenance; the notes reference audit discrepancies P-02 and P-03.
 const faqs: FaqItem[] = [
   { q: 'What is QualityWatcher AI?', a: 'QualityWatcher AI is a set of AI tools from QualityWorks that generate test cases from requirements in any format, convert test cases into UI automation scripts, and answer test automation questions. The tools run on qualitywatcher.ai.', provenance: { source: 'live-site-copy', approval: 'published-live' } },
-  { q: 'Do I need an account?', a: 'As of November 2026 the tool links lead to a sign-in page. The current corporate page describes free registered access and three uses without registration; the product owner must confirm which is correct before launch.', provenance: { source: 'proposed-copy', approval: 'pending-approval', note: 'Discrepancy P-03' } },
+  { q: 'How is QualityWatcher AI priced?', a: 'By system, not by user. There are three plans, Small, Medium and Large Systems, sized by documentation files and monthly test executions, and each includes unlimited users on that system. Every plan is quoted; see qualitywatcher.ai/pricing.', provenance: { source: 'external-platform', approval: 'published-live', sourceUrl: 'https://www.qualitywatcher.ai/pricing' } },
   { q: 'Does AI replace testers?', a: 'No. Generated test cases and scripts are drafts. QA engineers review titles, steps, data and expected results before they are used, and our consultants train teams to do that review well.', provenance: { source: 'proposed-copy', approval: 'pending-approval', note: 'Human-review wording to be confirmed by product owner.' } },
   { q: 'How is QualityWatcher AI different from QualityWatcher test management?', a: 'Both live on qualitywatcher.ai. QualityWatcher test management is where teams manage their test cases; QualityWatcher AI is the suite of AI tools that creates and automates them. Generated test cases can be exported to QualityWatcher.', provenance: { source: 'proposed-copy', approval: 'pending-approval', note: 'Relationship P-02 to confirm.' } },
 ];
+// Plans as published on https://www.qualitywatcher.ai/pricing (read 10 Dec 2026). No prices: the site quotes each plan.
+const qwPlans = [
+  { name: 'Small Systems', for: 'A single application or internal tool', files: '20–50', runs: '500–1,000', icon: 'doc', popular: false },
+  { name: 'Medium Systems', for: 'A core platform with integrations', files: '50–100', runs: '2,000–5,000', icon: 'api', popular: true },
+  { name: 'Large Systems', for: 'An enterprise or regulated platform', files: '100+', runs: '10,000–50,000', icon: 'shield', popular: false },
+] as const;
+// "Everything included in all plans", same source.
+const qwIncluded = ['QualityWatcher-managed cloud hosting', 'Test Companion UI Recorder', 'AI test case generation', 'Autonomous execution', 'Analytics and governance dashboards', 'Human-in-the-loop workflows', 'All LLM usage for the stated tier', 'Security updates and maintenance', 'Unlimited users per system'];
 // WSSC AI test-case-generation pilot: the case study that backs this page. Rendered only if the slug exists.
 const wssc = caseStudyBySlug('ai-powered-test-case-generation-wssc');
 ---
@@ -86,7 +93,7 @@ const wssc = caseStudyBySlug('ai-powered-test-case-generation-wssc');
 
   {/* THE PLATFORM TODAY (CEO review 24 Nov 2026: focus on current agentic AI capabilities, show the actual
       technology). QualityWatcher's four agents and recreated interface panels from qualitywatcher.ai, plus the
-      Navy AIAT prize. The AI tools below remain as the free test-creation tools. */}
+      Navy AIAT prize. The AI tools below are the test-creation tools. */}
   <section class="section surface-dark qw-band" aria-labelledby="platform-title">
     <div class="container">
       <QwShowcase headingId="platform-title" eyebrow="The platform today: agentic AI test automation" primary={{ label: 'Visit qualitywatcher.ai', href: 'https://www.qualitywatcher.ai/', external: true }} photo={false} />
@@ -172,20 +179,34 @@ const wssc = caseStudyBySlug('ai-powered-test-case-generation-wssc');
     </div>
   </section>
 
-  {/* Access tiers from the live page, flagged as an unresolved discrepancy (P-03). */}
+  {/* Access and plans, restated from the current product site, qualitywatcher.ai/pricing (read 10 Dec 2026).
+      Replaces the old "Registered / Unregistered user" tiers, which came from the old QualityWatcher page
+      (Janique, 10 Dec 2026). Plan names, sizes and limits are copied as published there; no prices are
+      shown because the product site quotes each plan. */}
   <section class="section surface-mint" aria-labelledby="access-title">
     <div class="container">
       <div class="section-intro" data-reveal>
-        <p class="eyebrow">Access</p>
-        <h2 id="access-title">Registered and unregistered access</h2>
+        <p class="eyebrow">Access and plans</p>
+        <h2 id="access-title">Licensed per system, with unlimited users</h2>
+        <p class="lede">QualityWatcher AI is priced by the size of the system you test, not by the number of people on your team. Every plan is quoted to fit your testing needs.</p>
       </div>
-      <Alert tone="warning" title="Discrepancy to resolve before launch (P-03)" data-release-blocker={RELEASE ? 'unresolved: QualityWatcher access model' : undefined}>
-        <p>The live page lists the tiers below, but every tool link currently redirects to a sign-in page. Keep, change or remove this section once the product owner confirms the access model.</p>
-      </Alert>
       <div class="tiers" data-reveal-stagger>
-        <div class="tier tier--feature" data-reveal><span class="icon-badge"><Icon name="shield" /></span><h3>Registered user</h3><ul class="checklist"><li>Free access</li><li>Daily usage</li><li>Detailed filtering</li><li>Chat history</li><li>Export test cases to QualityWatcher</li><li>Export as CSV</li></ul></div>
-        <div class="tier" data-reveal><span class="icon-badge icon-badge--mint"><Icon name="globe" /></span><h3>Unregistered user</h3><ul class="checklist"><li>Free access</li><li>Limited access: 3 uses</li><li>Export test cases to QualityWatcher</li></ul></div>
+        {qwPlans.map((pl) => (
+          <div class:list={['tier', { 'tier--feature': pl.popular }]} data-reveal>
+            <span class:list={['icon-badge', { 'icon-badge--mint': !pl.popular }]}><Icon name={pl.icon} /></span>
+            {pl.popular && <span class="badge tier__badge">Most popular</span>}
+            <h3>{pl.name}</h3>
+            <p class="tier__for">{pl.for}</p>
+            <ul class="checklist"><li>{pl.files} documentation files</li><li>{pl.runs} test executions a month</li><li>Custom pricing</li></ul>
+          </div>
+        ))}
       </div>
+      <div class="included" data-reveal>
+        <h3>Included in every plan</h3>
+        <ul class="checklist included__list">{qwIncluded.map((x) => <li>{x}</li>)}</ul>
+        <div class="btn-row"><Button cta={{ label: 'See plans on qualitywatcher.ai', href: 'https://www.qualitywatcher.ai/pricing', external: true }} /></div>
+      </div>
+      {REVIEW && <p class="small-note" data-review-note={rn('Plans restated from qualitywatcher.ai/pricing, 10 Dec 2026')}>Source: qualitywatcher.ai/pricing, read 10 December 2026. Replaces the old registered / unregistered tiers. Update if the product site changes.</p>}
     </div>
   </section>
 
@@ -227,9 +248,18 @@ const wssc = caseStudyBySlug('ai-powered-test-case-generation-wssc');
   .small-note { font-size: var(--fs-xs); margin-top: var(--space-4); }
   .wssc { margin-top: var(--space-10); }
   .tiers { margin-top: var(--space-6); display: grid; gap: var(--space-5); align-items: stretch; }
-  @media (min-width: 768px) { .tiers { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 768px) { .tiers { grid-template-columns: repeat(3, 1fr); } }
   .tier { height: 100%; padding: var(--space-8); border-radius: 22px; background: var(--qw-white); }
+  .tier { position: relative; }
   .tier h3 { margin-top: var(--space-4); }
+  .tier__badge { position: absolute; top: var(--space-6); right: var(--space-6); }
+  .tier__for { color: var(--qw-muted); margin: var(--space-1) 0 var(--space-4); }
+  .tier--feature .tier__for { color: var(--qw-slate-800); }
+  /* "Included in every plan": white panel under the three plans, list in two columns from tablet up. */
+  .included { margin-top: var(--space-6); padding: var(--space-8); border-radius: 22px; background: var(--qw-white); }
+  .included h3 { margin: 0 0 var(--space-4); }
+  @media (min-width: 768px) { .included__list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-10); } }
+  .included .btn-row { margin-top: var(--space-6); }
   .tier--feature { background: linear-gradient(160deg, rgba(41,165,154,.24) 0%, rgba(255,255,255,.96) 72%); color: var(--qw-slate-900); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 24px 50px -20px rgba(17,74,69,.45), inset 0 1px 0 #fff; --color-heading: var(--qw-slate-900); --color-text: var(--qw-slate-900); }
   .tier--feature .icon-badge { background: var(--qw-slate-900); color: var(--qw-white); }
 </style>

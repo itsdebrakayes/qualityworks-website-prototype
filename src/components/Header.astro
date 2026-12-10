@@ -243,9 +243,10 @@ const isCurrent = (href: string) => norm(href) === cur;
      14-22rem column instead of stretching. */
   .mega__groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-8); }
   .mega:not(.mega--wide) .mega__groups { grid-template-columns: minmax(14rem, 22rem); }
-  /* Wide panels: every group heading takes two lines' height with its text on the bottom line, so the rules
-     under "Improve Software Quality" and the two-line headings line up (Janique, 30 Nov 2026). */
-  .mega--wide .mega__heading { min-height: calc(2.5em + var(--space-2)); display: flex; align-items: flex-end; }
+  /* Wide panels: every group heading takes two lines' height, so the rules under "Improve Software Quality"
+     and the two-line headings line up (Janique, 30 Nov 2026). The text sits on the top line, so every
+     heading starts at the same height (Janique, 10 Dec 2026). */
+  .mega--wide .mega__heading { min-height: calc(2.5em + var(--space-2)); display: flex; align-items: flex-start; }
   .mega__heading { font: 800 var(--fs-base)/1.25 var(--font-display); letter-spacing: -0.01em; text-transform: none; color: var(--qw-slate-900); margin: 0 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--qw-line); }
   .mega ul { list-style: none; margin: 0; padding: 0; }
   /* Link rows: the negative inline margin cancels the padding, so link text lines up with the group

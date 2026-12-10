@@ -1,5 +1,5 @@
 {
- "runAt": "2026-12-07T18:46:28.630Z",
+ "runAt": "2026-12-10T16:07:12.102Z",
  "base": "http://localhost:4321",
  "routes": 98,
  "externalLinks": [
@@ -31,7 +31,6 @@
   "https://pnsqc.org/",
   "https://policies.google.com/privacy?hl=en",
   "https://qualitywatcher.ai",
-  "https://qualitywatcher.com/",
   "https://qualityworkscg.com/",
   "https://qualityworkscg.com/about-us/",
   "https://qualityworkscg.com/case-study/accelerating-confidence-qa-modernization-for-wisyncos-digital-ecosystem/",
@@ -111,6 +110,7 @@
   "https://www.qualitywatcher.ai/expert/pla",
   "https://www.qualitywatcher.ai/expert/playwright-nodejs",
   "https://www.qualitywatcher.ai/platform",
+  "https://www.qualitywatcher.ai/pricing",
   "https://www.qualitywatcher.ai/roi",
   "https://www.qualitywatcher.ai/solutions/industries/government-defense",
   "https://www.qualitywatcher.ai/solutions/use-cases/cicd-integration",

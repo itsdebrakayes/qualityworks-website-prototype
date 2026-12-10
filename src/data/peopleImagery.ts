@@ -233,7 +233,9 @@ export const peopleImagery: PeopleImage[] = [
   { id: 'exec-office', widths: [800, 1600], ratio: 1800 / 1200, focus: '81% 23%',
     alt: 'A senior white man in his 50s with a short beard discussing a chart on a printed report across a table',
     sourceUrl: 'supplied by the project lead (AI-generated set 2, 1 Dec 2026: exec-office.jpg)', licence: 'ai-generated-supplied' },
-  { id: 'exec-desk', widths: [800, 1600], ratio: 1800 / 1200, focus: '37% 17%',
+  // exec-desk focus moved right (37% to 80%) so his face sits clear of the left-to-right fade on Agents as a
+  // Service and less of the empty left of the photo shows (Janique, 10 Dec 2026).
+  { id: 'exec-desk', widths: [800, 1600], ratio: 1800 / 1200, focus: '80% 17%',
     alt: 'A mature Black man in his 50s with a close-trimmed grey beard laughing with two colleagues in a lounge area',
     sourceUrl: 'supplied by the project lead (AI-generated set 2, 1 Dec 2026: exec-desk.jpg)', licence: 'ai-generated-supplied' },
   { id: 'exec-meeting', widths: [800, 1600], ratio: 1800 / 1200, focus: '71% 20%',
